@@ -1,0 +1,70 @@
+import { describe, it, expect } from 'vitest'
+import { newItem, record, containsChunk, DAY } from '../src/lib/memory'
+import { compare } from '../src/lib/align'
+import { encodeWav } from '../src/lib/audio'
+import worker, { type Env } from '../worker/index'
+
+const t0 = Date.UTC(2026, 0, 1)
+describe('memory engine', () => {
+  const seen = record(newItem('hear me out', '', '', t0), 'exposure', 'echo', t0)
+  it('ignores immediate repetition and immediate recall', () => {
+    expect(record(seen, 'repeat', 'echo', t0 + 1000).state).toBe('Exposed')
+    expect(record(seen, 'recall', 'echo', t0 + 1000).state).toBe('Exposed')
+  })
+  it('promotes on delayed recall, then retention after 14 days', () => {
+    const a = record(seen, 'recall', 'review', t0 + DAY)
+    expect(a.state).toBe('Recalled')
+    expect(record(a, 'recall', 'review', t0 + 20 * DAY).state).toBe('Retained')
+  })
+  it('automates only with spontaneous use on 3 days across contexts', () => {
+    let i = record(seen, 'spontaneous', 'chat:jade', t0 + DAY)
+    i = record(i, 'spontaneous', 'chat:alex', t0 + 2 * DAY)
+    expect(i.state).toBe('Transferred')
+    expect(record(i, 'spontaneous', 'chat:ryan', t0 + 3 * DAY).state).toBe('Automated')
+  })
+  it('brings a missed item back within a day', () => {
+    expect(record(seen, 'fail', 'review', t0).due).toBeLessThan(t0 + DAY)
+  })
+  it('matches whole words with curly apostrophes', () => {
+    expect(containsChunk("Okay, I'm hooked!", 'I’m hooked')).toBe(true)
+    expect(containsChunk('get things donelater', 'get things done')).toBe(false)
+  })
+})
+describe('reading comparison', () => {
+  it('flags missed, changed and repeated words', () => {
+    const r = compare('The ship is very quiet today.', 'the the sheep is quiet today', 30)
+    expect(r.marks.find(m => m.status === 'changed')?.heard).toBe('sheep')
+    expect(r.marks.find(m => m.status === 'missed')?.word).toBe('very')
+    expect(r.repeats).toBe(1)
+    expect(r.wpm).toBe(12)
+  })
+  it('handles silence', () => expect(compare('Hello there', '', 0)).toMatchObject({ matched: 0, wpm: 0 }))
+})
+describe('audio', () => {
+  it('writes a valid WAV header', async () => {
+    const b = new Uint8Array(await encodeWav(new Float32Array(160)).arrayBuffer())
+    expect(new TextDecoder().decode(b.slice(0, 4))).toBe('RIFF'); expect(b.length).toBe(364)
+  })
+})
+describe('worker', () => {
+  let n = 0
+  const env = (over: Partial<Env> = {}): Env => ({
+    APP_CODE: 'x', ASSETS: { fetch: async () => new Response('app') },
+    AI: { run: async () => ({ response: 'hey', text: 'hi' }) },
+    DB: { prepare: () => ({ bind: () => ({ first: async () => ({ count: ++n }) }) }) } as any, ...over,
+  })
+  const chat = (e: Env, code = 'x') => worker.fetch(new Request('https://a/api/chat', { method: 'POST', headers: { Authorization: `Bearer ${code}` }, body: JSON.stringify({ character: 'jade', messages: [{ role: 'user', content: 'yo' }] }) }), e)
+  it('rejects a wrong or unset code', async () => {
+    expect((await chat(env(), 'nope')).status).toBe(401)
+    expect((await chat(env({ APP_CODE: undefined }))).status).toBe(401)
+  })
+  it('replies, then stops at the daily cap', async () => {
+    n = 0; expect(await (await chat(env())).json()).toEqual({ reply: 'hey' })
+    n = 80; expect((await chat(env())).status).toBe(429)
+  })
+  it('spends nothing without a usage counter', async () => expect((await chat(env({ DB: undefined }))).status).toBe(429))
+  it('gives no pronunciation score without a provider', async () => {
+    const r = await worker.fetch(new Request('https://a/api/assess?ref=hi', { method: 'POST', headers: { Authorization: 'Bearer x' }, body: new Uint8Array(10) }), env())
+    expect(r.status).toBe(501)
+  })
+})

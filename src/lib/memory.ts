@@ -28,7 +28,7 @@ export function record(item: Item, ev: Evidence, context: string, now = Date.now
   if (newContext) it.contexts.push(context)
   const schedule = (factor: number) => { it.interval = it.interval ? it.interval * factor : 1; it.due = now + it.interval * DAY }
   switch (ev) {
-    case 'exposure': it.exposures++; break
+    case 'exposure': it.exposures++; if (!it.interval) it.due = now + DELAY; break
     case 'recognition': it.state = atLeast(it.state, 'Recognized'); break
     case 'comprehension': it.state = atLeast(it.state, 'Understood'); break
     case 'repeat': break // echoing right after hearing proves nothing about memory
@@ -38,7 +38,7 @@ export function record(item: Item, ev: Evidence, context: string, now = Date.now
         it.state = atLeast(it.state, 'Recalled')
         if (gap >= 14 * DAY) it.state = atLeast(it.state, 'Retained')
         it.lastRecallOk = now; it.ease = Math.min(2.8, it.ease + 0.1); schedule(it.ease)
-      }
+      } else it.due = Math.max(it.due, now + DELAY)
       break
     case 'prompted': it.prompted++; it.state = atLeast(it.state, 'Used'); break
     case 'spontaneous': {

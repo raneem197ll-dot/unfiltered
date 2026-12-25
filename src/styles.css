@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@theme { --color-ink:#0a0a0b; --color-panel:#141416; --color-line:#26262a; --color-mute:#8e8e96; --color-lime:#c6ff3d; }
+html,body { background:var(--color-ink); color:#f4f4f5; -webkit-tap-highlight-color:transparent; }
+body { font-family: ui-sans-serif, -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; overscroll-behavior-y:none; }
+input,textarea,select { font-size:16px; }
+@layer components {
+  .card { @apply rounded-3xl border border-line bg-panel p-5; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line px-5 text-sm font-medium transition duration-200 active:scale-95 disabled:opacity-40; }
+  .btn-lime { @apply border-lime bg-lime text-ink; }
+  .label { @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-mute; }
+}
+:focus-visible { outline:2px solid var(--color-lime); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }

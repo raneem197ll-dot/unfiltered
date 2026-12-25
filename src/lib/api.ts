@@ -25,5 +25,6 @@ export const api = {
   transcribe: (wav: Blob) => call<{ text: string }>('transcribe', { method: 'POST', body: wav }),
   assess: (wav: Blob, ref: string) => call<{ accuracy: number; fluency: number; completeness: number; weak: string[] }>(`assess?ref=${encodeURIComponent(ref)}`, { method: 'POST', body: wav }),
   backup: (data: unknown) => post('backup', data),
+  deleteBackup: () => call('backup', { method: 'DELETE' }),
   restore: () => call<{ payload: string | null }>('backup'),
 }

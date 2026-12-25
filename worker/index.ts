@@ -53,6 +53,7 @@ export default {
           const row = await env.DB.prepare('SELECT payload FROM backups WHERE user_id=?1').bind('raneem').first<{ payload: string }>()
           return json({ payload: row?.payload ?? null })
         }
+        if (req.method === 'DELETE') { await env.DB.prepare('DELETE FROM backups WHERE user_id=?1').bind('raneem').run(); return json({ ok: true }) }
         const text = await req.text()
         if (text.length > 900_000) return json({ error: 'too_large' }, 413)
         JSON.parse(text)

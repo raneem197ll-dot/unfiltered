@@ -5,14 +5,16 @@ export interface Report { marks: Mark[]; extra: number; repeats: number; matched
 export function compare(reference: string, transcript: string, seconds: number): Report {
   const shown = reference.split(/\s+/).filter(w => normalize(w))
   const a = shown.map(normalize), b = normalize(transcript).split(' ').filter(Boolean)
-  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)))
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j * 1000 : j === 0 ? i * 1000 : 0)))
+  // fewest edits first; among equal ones, the alignment with the most matching words
+  const sub = (x: number, y: number) => (a[x] === b[y] ? -1 : 1000)
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
-    d[i][j] = Math.min(d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1), d[i-1][j] + 1, d[i][j-1] + 1)
+    d[i][j] = Math.min(d[i-1][j-1] + sub(i-1, j-1), d[i-1][j] + 1000, d[i][j-1] + 1000)
   const marks: Mark[] = []; let i = a.length, j = b.length, extra = 0
   while (i || j) {
-    if (i && j && d[i][j] === d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)) {
+    if (i && j && d[i][j] === d[i-1][j-1] + sub(i-1, j-1)) {
       marks.push(a[i-1] === b[j-1] ? { word: shown[i-1], status: 'ok' } : { word: shown[i-1], status: 'changed', heard: b[j-1] }); i--; j--
-    } else if (i && d[i][j] === d[i-1][j] + 1) { marks.push({ word: shown[i-1], status: 'missed' }); i-- }
+    } else if (i && d[i][j] === d[i-1][j] + 1000) { marks.push({ word: shown[i-1], status: 'missed' }); i-- }
     else { extra++; j-- }
   }
   marks.reverse()

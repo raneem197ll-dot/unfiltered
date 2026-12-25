@@ -1,0 +1,41 @@
+import { useState } from 'react'
+import { useData, evidence } from '../lib/store'
+import { dueItems, containsChunk, DAY, type Item } from '../lib/memory'
+
+export default function Memory() {
+  const d = useData(), items = Object.values(d.items)
+  const due = dueItems(items)
+  const read = d.readings.filter(r => r.wpm !== undefined), quiz = d.readings.filter(r => r.asked)
+  const asked = quiz.reduce((n, r) => n + r.asked!, 0)
+  return (
+    <div className="space-y-3">
+      <h1 className="py-3 text-3xl font-black">Memory</h1>
+      {due[0] ? <Review key={due[0].id + due[0].lastSeen} item={due[0]} left={due.length} />
+        : <p className="card text-sm text-mute">{items.length ? 'Nothing is due. Go use these somewhere.' : 'Empty for now. Read or Echo something and it shows up here.'}</p>}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="card"><span className="label">Reading pace</span><b className="block text-3xl">{read.length ? read.at(-1)!.wpm : '—'}</b><span className="text-xs text-mute">{read.length ? `words/min, latest of ${read.length}` : 'no recordings yet'}</span></div>
+        <div className="card"><span className="label">Comprehension</span><b className="block text-3xl">{asked ? `${quiz.reduce((n, r) => n + r.correct!, 0)}/${asked}` : '—'}</b><span className="text-xs text-mute">{asked ? (asked < 15 ? 'too little data for a trend' : 'answers correct') : 'no answers yet'}</span></div>
+      </div>
+      {items.sort((a, b) => b.lastSeen - a.lastSeen).map(i => (
+        <details key={i.id} className="card !py-3">
+          <summary className="flex cursor-pointer justify-between gap-3"><b>{i.text}</b><span className="shrink-0 text-xs text-lime">{i.state}</span></summary>
+          <p className="mt-2 text-sm text-mute">{i.meaning}</p>
+          <p className="mt-2 text-xs text-mute">Seen {i.exposures} · recalled {i.recallOk} · missed {i.recallFail} · prompted {i.prompted} · spontaneous {i.spontaneous} · contexts {i.contexts.length} · next {i.due <= Date.now() ? 'now' : `in ${Math.max(1, Math.ceil((i.due - Date.now()) / DAY))}d`}</p>
+        </details>))}
+    </div>)
+}
+
+function Review({ item, left }: { item: Item; left: number }) {
+  const [guess, setGuess] = useState(''), [shown, setShown] = useState<boolean | null>(null)
+  const check = () => setShown(containsChunk(guess, item.text))
+  return (
+    <form className="card space-y-3 !border-lime/50" onSubmit={e => { e.preventDefault(); check() }}>
+      <span className="label">Pull it from memory · {left} due</span>
+      <p className="text-lg font-bold">How do you {item.meaning}?</p>
+      <input aria-label="Your answer" autoCapitalize="off" value={guess} onChange={e => setGuess(e.target.value)} disabled={shown !== null} className="w-full rounded-full border border-line bg-ink px-4 py-3" />
+      {shown === null ? <button className="btn btn-lime" type="submit">Check</button> : <>
+        <p className="text-sm">{shown ? 'Got it.' : <>It was <b className="text-lime">{item.text}</b>.</>}</p>
+        <button type="button" className="btn" onClick={() => { evidence(item.text, shown ? 'recall' : 'fail', 'review') }}>Next</button>
+      </>}
+    </form>)
+}
