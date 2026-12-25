@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Send, Sparkles, Loader2, Zap } from 'lucide-react'
+import { Send, Sparkles, Loader2, Zap, Volume2 } from 'lucide-react'
+import WordSheet from '../WordSheet'
+import { today } from '../lib/curriculum'
+import { containsChunk } from '../lib/memory'
+import { speak, canSpeak } from '../lib/audio'
 import { CHARACTERS } from '../lib/content'
-import { useData, update, detectUsage, getData, type Msg } from '../lib/store'
+import { useData, update, detectUsage, getData, evidence, type Msg } from '../lib/store'
 import { api } from '../lib/api'
 import Avatar, { CAST, BG } from '../Avatar'
 import Recorder from '../Recorder'
 
 const nameOf = (id: string) => CHARACTERS.find(c => c.id === id)?.name ?? id
+const goal = () => today(getData().start).words
+/** Hearing a target counts as exposure only. */
+const noteHeard = (reply: string, ctx: string) => goal().filter(w => containsChunk(reply, w)).forEach(w => evidence(w, 'exposure', ctx))
 const aboutMe = () => { const m = getData().me; return [m.vibes.join(', '), m.about].filter(Boolean).join('. ') }
 /** Turn a stored thread into provider turns from one character's point of view. */
 const turns = (msgs: Msg[], speaker: string, group: boolean): Msg[] => {
@@ -22,11 +29,13 @@ export default function Talk({ start }: { start?: string }) {
   const [text, setText] = useState(''), [busy, setBusy] = useState(''), [error, setError] = useState('')
   const [fix, setFix] = useState<{ natural: string; note: string } | null>(null)
   const end = useRef<HTMLDivElement>(null)
+  const [word, setWord] = useState<{ phrase: string; context: string } | null>(null)
   useEffect(() => { if (msgs.length) end.current?.scrollIntoView({ block: 'nearest' }) }, [msgs.length])
   const save = (id: string, m: Msg[]) => update(x => ({ chats: { ...x.chats, [id]: m.slice(-60) } }))
 
   async function reply(id: string, history: Msg[], speaker: string) {
-    const { reply } = await api.chat(speaker, turns(history, speaker, id === 'gc'), aboutMe())
+    const { reply } = await api.chat(speaker, turns(history, speaker, id === 'gc'), aboutMe(), goal())
+    noteHeard(reply, `chat:${id}`)
     const next: Msg[] = [...history, { role: 'assistant', content: reply, by: speaker }]
     save(id, next); return next
   }
@@ -39,7 +48,8 @@ export default function Talk({ start }: { start?: string }) {
       if (content === null) {
         const speaker = id === 'gc' ? two()[0] : id
         const opener: Msg = { role: 'user', content: '(Start something new: a short, surprising opener.)' }
-        const { reply: first } = await api.chat(speaker, [...turns(msgs, speaker, id === 'gc').slice(-6), opener], aboutMe())
+        const { reply: first } = await api.chat(speaker, [...turns(msgs, speaker, id === 'gc').slice(-6), opener], aboutMe(), goal())
+        noteHeard(first, `chat:${id}`)
         save(id, [...msgs, { role: 'assistant', content: first, by: speaker }])
       } else {
         let next: Msg[] = [...msgs, { role: 'user', content }]
@@ -74,15 +84,17 @@ export default function Talk({ start }: { start?: string }) {
         <button className="btn btn-lime" disabled={!!busy} onClick={() => void run(null)}><Zap size={16} /> Start something</button>
       </div>
       <div className="min-h-32 space-y-2">
-        {!msgs.length && <p className="py-8 text-center text-sm text-mute">Say something, or let them start.</p>}
+        {!msgs.length && <p className="py-8 text-center text-sm text-mute">Say something, or let them start. Lost? Tap any word, or just ask.</p>}
         {msgs.map((m, i) => m.role === 'user'
           ? <div key={i} className="flex items-end justify-end gap-2"><p className="max-w-[78%] rounded-3xl bg-accent px-4 py-2.5 text-ink">{m.content}</p><Avatar look={d.me.look} size={30} label="you" /></div>
-          : <div key={i} className="flex items-end gap-2"><Avatar look={CAST[m.by ?? who] ?? CAST.jade} size={30} label="" /><p className="max-w-[78%] rounded-3xl bg-panel px-4 py-2.5">{group && <b className="block text-xs" style={{ color: BG[CAST[m.by!]?.bg ?? 0] }}>{nameOf(m.by!)}</b>}{m.content}</p></div>)}
+          : <div key={i} className="flex items-end gap-2"><Avatar look={CAST[m.by ?? who] ?? CAST.jade} size={30} label="" /><p className="max-w-[72%] rounded-3xl bg-panel px-4 py-2.5">{group && <b className="block text-xs" style={{ color: BG[CAST[m.by!]?.bg ?? 0] }}>{nameOf(m.by!)}</b>}{m.content.split(/(\s+)/).map((w, k) => { const clean = w.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ''); return clean ? <span key={k} role="button" tabIndex={0} className="cursor-pointer rounded active:bg-white/15" onClick={() => setWord({ phrase: clean, context: m.content })} onKeyDown={e => e.key === 'Enter' && setWord({ phrase: clean, context: m.content })}>{w}</span> : w })}</p>{canSpeak() && <button aria-label="Play message" className="p-2 text-mute" onClick={() => speak(m.content, 0.95)}><Volume2 size={16} /></button>}</div>)}
         {busy === 'send' && <p className="flex items-center gap-2 text-sm text-mute"><Loader2 size={14} className="animate-spin" /> typing…</p>}
         <div ref={end} />
       </div>
       {error && <p role="alert" className="card text-sm">{error}</p>}
       {fix && <div className="card tint space-y-2"><span className="label">A native might say</span><p className="font-medium">{fix.natural}</p><p className="text-sm text-mute">{fix.note}</p><button className="btn" onClick={() => { setText(fix.natural); setFix(null) }}>Use it</button></div>}
+      {word && <WordSheet {...word} close={() => setWord(null)} ask={q => void run(q)} />}
+      {msgs.length > 0 && <div className="flex gap-2 overflow-x-auto">{['Wait, you lost me.', 'Say that another way?', 'I don’t get the joke.'].map(q => <button key={q} className="btn shrink-0 !min-h-9 !px-3 text-xs" disabled={!!busy} onClick={() => void run(q)}>{q}</button>)}</div>}
       <textarea aria-label="Message" rows={2} value={text} onChange={e => setText(e.target.value)} placeholder="Type something…" className="w-full rounded-3xl border border-line bg-panel px-4 py-3" />
       <div className="flex gap-2">
         <button className="btn flex-1" onClick={naturalize} disabled={!text.trim() || !!busy}>{busy === 'fix' ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} Make it natural</button>

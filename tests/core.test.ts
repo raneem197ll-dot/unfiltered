@@ -68,3 +68,10 @@ describe('worker', () => {
     expect(r.status).toBe(501)
   })
 })
+describe('review ladder', () => {
+  it('climbs 1, 3, 5, 7 days on delayed recalls', () => {
+    let i = record(newItem('wake up', 'x', '', t0), 'exposure', 'a', t0)
+    const got = [1, 3, 8, 15].map(d => (i = record(i, 'recall', 'review', t0 + d * DAY)).interval)
+    expect(got).toEqual([1, 3, 5, 7])
+  })
+})

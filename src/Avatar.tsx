@@ -38,6 +38,7 @@ export default function Avatar({ look, size = 48, label = 'avatar' }: { look: Lo
 }
 
 export const CAST: Record<string, Look> = {
+  taylor: { skin: 2, style: 3, color: 0, extra: 1, mouth: 0, bg: 4 },
   jade: { skin: 2, style: 2, color: 5, extra: 2, mouth: 1, bg: 0 },
   alex: { skin: 1, style: 5, color: 0, extra: 3, mouth: 0, bg: 2 },
   ryan: { skin: 4, style: 5, color: 0, extra: 0, mouth: 3, bg: 3 },

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType, type CSSProperties } from 'react'
-import { House, BookOpen, Repeat, MessageCircle, Brain, Settings as Cog } from 'lucide-react'
+import { House, MessageCircle, Brain, Compass, ChartNoAxesCombined, Settings as Cog } from 'lucide-react'
 import { useData, useReady, useBroken, update } from './lib/store'
 import { click } from './lib/audio'
 import Home from './screens/Home'
@@ -11,14 +11,16 @@ import Settings from './screens/Settings'
 import Sounds from './screens/Sounds'
 import Decoder from './screens/Decoder'
 import Me from './screens/Me'
+import Explore from './screens/Explore'
+import Evolution from './screens/Evolution'
 
-export const COLORS = { home: '#c6ff3d', read: '#4fe3ff', echo: '#a78bfa', talk: '#ff6fb5', memory: '#ffc24b', sounds: '#ff7a6b', decoder: '#c6ff3d', me: '#ff6fb5', settings: '#c6ff3d' }
+export const COLORS = { home: '#c6ff3d', read: '#4fe3ff', echo: '#a78bfa', talk: '#ff6fb5', memory: '#ffc24b', sounds: '#ff7a6b', decoder: '#c6ff3d', me: '#ff6fb5', settings: '#c6ff3d', explore: '#4fe3ff', evolution: '#c6ff3d' }
 // if the 3D chunk can't load (offline), skip straight into the app
 const Skip = ({ done }: { done: () => void }) => { useEffect(done, [done]); return null }
 const Intro = lazy<ComponentType<{ done: () => void }>>(() => import('./Intro').catch(() => ({ default: Skip })))
 
-const TABS = [['home', 'Home', House], ['read', 'Read', BookOpen], ['echo', 'Echo', Repeat], ['talk', 'Talk', MessageCircle], ['memory', 'Memory', Brain]] as const
-type Tab = (typeof TABS)[number][0] | 'settings' | 'sounds' | 'decoder' | 'me'
+const TABS = [['home', 'Home', House], ['talk', 'Social', MessageCircle], ['explore', 'Explore', Compass], ['memory', 'Memory', Brain], ['evolution', 'Evolution', ChartNoAxesCombined]] as const
+type Tab = (typeof TABS)[number][0] | 'settings' | 'sounds' | 'decoder' | 'me' | 'read' | 'echo'
 export type Go = (t: Tab, arg?: string) => void
 
 export default function App() {
@@ -43,6 +45,8 @@ export default function App() {
         {tab === 'echo' && <Echo />}
         {tab === 'talk' && <Talk key={arg} start={arg} />}
         {tab === 'me' && <Me />}
+        {tab === 'explore' && <Explore go={go} />}
+        {tab === 'evolution' && <Evolution />}
         {tab === 'memory' && <Memory />}
         {tab === 'settings' && <Settings />}
         {tab === 'sounds' && <Sounds />}

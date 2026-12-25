@@ -9,6 +9,7 @@ export interface Item {
   interval: number; ease: number; due: number
 }
 export const DAY = 86_400_000
+export const LADDER = [1, 3, 5, 7, 14, 30, 60, 90] // days; the same-day look is DELAY
 export const DELAY = 60 * 60 * 1000 // recall sooner than this after seeing it is not evidence of memory
 
 export const newItem = (text: string, meaning: string, example: string, now = Date.now()): Item => ({
@@ -26,7 +27,7 @@ export function record(item: Item, ev: Evidence, context: string, now = Date.now
   const gap = it.lastRecallOk ? now - it.lastRecallOk : 0
   const newContext = !it.contexts.includes(context)
   if (newContext) it.contexts.push(context)
-  const schedule = (factor: number) => { it.interval = it.interval ? it.interval * factor : 1; it.due = now + it.interval * DAY }
+  const schedule = () => { it.interval = LADDER.find(d => d > it.interval) ?? LADDER[LADDER.length - 1]; it.due = now + it.interval * DAY }
   switch (ev) {
     case 'exposure': it.exposures++; if (!it.interval) it.due = now + DELAY; break
     case 'recognition': it.state = atLeast(it.state, 'Recognized'); break
@@ -37,7 +38,7 @@ export function record(item: Item, ev: Evidence, context: string, now = Date.now
       if (delayed) {
         it.state = atLeast(it.state, 'Recalled')
         if (gap >= 14 * DAY) it.state = atLeast(it.state, 'Retained')
-        it.lastRecallOk = now; it.ease = Math.min(2.8, it.ease + 0.1); schedule(it.ease)
+        it.lastRecallOk = now; it.ease = Math.min(2.8, it.ease + 0.1); schedule()
       } else it.due = Math.max(it.due, now + DELAY)
       break
     case 'prompted': it.prompted++; it.state = atLeast(it.state, 'Used'); break
@@ -48,7 +49,7 @@ export function record(item: Item, ev: Evidence, context: string, now = Date.now
       it.state = atLeast(it.state, it.contexts.length > 1 ? 'Transferred' : 'Used')
       if (it.contexts.length > 1) it.lastTransfer = now
       if (it.spontaneousDays.length >= 3 && it.contexts.length >= 2) it.state = atLeast(it.state, 'Automated')
-      schedule(it.ease)
+      schedule()
       break
     }
     case 'fail':

@@ -9,9 +9,9 @@ export interface ReadingLog { at: number; passage: string; wpm?: number; matched
 export interface Data {
   items: Record<string, Item>; readings: ReadingLog[]; chats: Record<string, Msg[]>
   events: { at: number; ev: Evidence; id: string; ctx: string }[]
-  consent: { mic?: number }; me: Me; sounds: Record<string, { ok: number; total: number }>; muted: boolean; keepAudio: boolean; seenIntro: boolean
+  start: number; consent: { mic?: number }; me: Me; sounds: Record<string, { ok: number; total: number }>; muted: boolean; keepAudio: boolean; seenIntro: boolean
 }
-export const empty = (): Data => ({ items: {}, readings: [], chats: {}, events: [], consent: {}, me: { look: { skin: 1, style: 0, color: 0, extra: 0, mouth: 0, bg: 0 }, vibes: [], about: '' }, sounds: {}, muted: false, keepAudio: false, seenIntro: false })
+export const empty = (): Data => ({ start: 0, items: {}, readings: [], chats: {}, events: [], consent: {}, me: { look: { skin: 1, style: 0, color: 0, extra: 0, mouth: 0, bg: 0 }, vibes: [], about: '' }, sounds: {}, muted: false, keepAudio: false, seenIntro: false })
 
 let data = empty(), ready = false, db: IDBDatabase | null = null, broken = false
 const subs = new Set<() => void>()
@@ -28,7 +28,9 @@ export async function load() {
     })
     data = { ...empty(), ...((await tx('kv', 'readonly', s => s.get('data'))) as Data | undefined) }
   } catch { broken = true }
-  ready = true; emit()
+  ready = true
+  if (!data.start) update(() => ({ start: Date.now() }))
+  emit()
 }
 export function update(fn: (d: Data) => Partial<Data>) {
   data = { ...data, ...fn(data) }; emit()
@@ -40,11 +42,11 @@ export const useReady = () => useSyncExternalStore(sub, () => ready)
 export const useBroken = () => useSyncExternalStore(sub, () => broken)
 export const getData = () => data
 
-export function evidence(chunkText: string, ev: Evidence, ctx: string) {
+export function evidence(chunkText: string, ev: Evidence, ctx: string, extra?: { meaning: string; example: string }) {
   update(d => {
     const c = CHUNKS.find(c => c.text === chunkText)
     const base = newItem(chunkText, c?.meaning ?? '', c?.example ?? '')
-    const item = record(d.items[base.id] ?? base, ev, ctx)
+    const item = record({ ...(d.items[base.id] ?? base), ...extra }, ev, ctx)
     return { items: { ...d.items, [item.id]: item }, events: [...d.events, { at: Date.now(), ev, id: item.id, ctx }].slice(-1500) }
   })
 }

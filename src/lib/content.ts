@@ -73,6 +73,7 @@ export const FAMILIES: { base: string; gloss: string; words: { parts: [string, s
     { parts: ['', 'develop', 'ment'], say: 'de-VEL-op-ment', job: 'noun' }, { parts: ['under', 'develop', 'ed'], say: 'un-der-de-VEL-oped', job: 'adjective' } ] },
 ]
 export const CHARACTERS = [
+  { id: 'taylor', name: 'Taylor', tag: 'Your Coach' },
   { id: 'jade', name: 'Jade', tag: 'The Menace' },
   { id: 'alex', name: 'Alex', tag: 'The Tech Nerd' },
   { id: 'ryan', name: 'Ryan', tag: 'The Debater' },

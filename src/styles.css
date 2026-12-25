@@ -16,6 +16,10 @@ input,textarea,select { font-size:16px; }
   .btn-lime { @apply border-accent bg-accent text-ink; }
   .label { @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-mute; }
 }
+@keyframes up { from { transform:translateY(100%) } }
+.sheet { animation: up .45s cubic-bezier(.2,.7,.2,1) }
+@keyframes ring { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--a) 0%, transparent) } }
+.ring-soft { box-shadow: 0 0 0 0 color-mix(in srgb, var(--a) 45%, transparent); animation: ring 2.4s ease-in-out infinite }
 @keyframes rise { from { opacity:0; transform:translateY(12px) } }
 :focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; }
 @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }

@@ -1,4 +1,4 @@
-import { PERSONAS, RULES, NATURALIZE, about } from './personas'
+import { PERSONAS, RULES, NATURALIZE, about, targets } from './personas'
 import type { Msg } from './store'
 const KEY = 'unfiltered-code'
 export const getCode = () => { try { return localStorage.getItem(KEY) ?? '' } catch { return '' } }
@@ -17,6 +17,8 @@ async function ask(turns: { role: 'user'|'assistant'; content: string }[]) {
       : e?.code === 'rate_limited' ? 'You’ve hit a usage limit. Try again later.' : 'The AI had a problem. Try again.')
   }
 }
+const explainPrompt = (p: string, c: string) => `Explain "${p}" to an A2-B1 English learner. Context: "${c.slice(0, 300)}". Output exactly two lines and nothing else. Line 1: the meaning in this context, in very simple English, without using the expression itself. Line 2: one short natural example sentence that contains it.`
+const parse = (t: string) => { const [meaning = '', example = ''] = t.split('\n').map(l => l.replace(/^\s*(line \d:|meaning:|example:)\s*/i, '').trim()).filter(Boolean); return { meaning, example } }
 const WHY: Record<string, string> = {
   unauthorized: 'Add your access code in Settings to turn on live AI.',
   quota: "Today's free AI allowance is used up. Reading, Echo and Memory still work.",
@@ -35,10 +37,17 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
 const post = <T,>(path: string, data: unknown) => call<T>(path, { method: 'POST', body: JSON.stringify(data) })
 export const api = {
   status: () => call<{ ai: boolean; assess: boolean }>('status'),
-  chat: async (character: string, messages: Msg[], me = ''): Promise<{ reply: string }> => {
+  chat: async (character: string, messages: Msg[], me = '', goal: string[] = []): Promise<{ reply: string }> => {
     const recent = messages.slice(-16)
-    return host() ? { reply: await ask([{ role: 'user', content: `${PERSONAS[character]}\n${RULES}${about(me)}` }, ...recent]) }
-      : post('chat', { character, messages: recent, about: me })
+    return host() ? { reply: await ask([{ role: 'user', content: `${PERSONAS[character]}\n${RULES}${about(me)}${targets(goal)}` }, ...recent]) }
+      : post('chat', { character, messages: recent, about: me, targets: goal })
+  },
+  explain: async (phrase: string, context: string): Promise<{ meaning: string; example: string }> => {
+    if (!host()) {
+      const { reply } = await post<{ reply: string }>('chat', { character: 'taylor', messages: [{ role: 'user', content: explainPrompt(phrase, context) }] })
+      return parse(reply)
+    }
+    return parse(await ask([{ role: 'user', content: explainPrompt(phrase, context) }]))
   },
   naturalize: async (text: string): Promise<{ natural: string; note: string }> => {
     if (!host()) return post('naturalize', { text })
