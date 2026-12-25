@@ -75,7 +75,7 @@ export default function App() {
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto grid max-w-xl grid-cols-5">
-          {TABS.map(([id, label, Icon]) => <button key={id} onClick={() => go(id)} aria-current={tab === id} className={`flex flex-col items-center gap-1 py-3 text-[11px] transition ${tab === id ? '' : 'text-mute'}`} style={tab === id ? { color: COLORS[id] } : undefined}><Icon size={20} />{label}</button>)}
+          {TABS.map(([id, label, Icon]) => <button key={id} onClick={() => go(id)} aria-current={tab === id} className={`flex flex-col items-center gap-1 py-2 text-[11px] transition ${tab === id ? '' : 'text-mute'}`} style={tab === id ? { color: COLORS[id] } : undefined}><span className="tab-pill"><Icon size={19} strokeWidth={1.6} /></span>{label}</button>)}
         </div>
       </nav>
     </div>)

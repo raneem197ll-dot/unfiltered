@@ -36,3 +36,6 @@ Replaced cartoon faces, stickers, planets and pastel/gold accents with monogram 
 
 ## v1.3 — liquid silk pastels
 Moving iridescent light, frosted glass, pearl monograms, animated gradient Chaos Button. Replaces v1.2 jewel tones.
+
+## v1.4
+Glass buttons, luminous primary buttons, pill navigation, slightly richer color.
