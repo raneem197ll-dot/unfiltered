@@ -8,7 +8,8 @@ import { containsForm } from './lib/discovery'
 import { styleFor } from './lib/personas'
 import { useData, update, evidence, detectUsage, discover, getData, type Msg } from './lib/store'
 import { CHARACTERS } from './lib/content'
-import Avatar, { CAST } from './Avatar'
+import Character, { ART } from './art/Cast'
+import { useSpeaker } from './lib/voice'
 import Recorder from './Recorder'
 import WordSheet from './WordSheet'
 import { field } from './ui'
@@ -19,6 +20,7 @@ export default function Call({ who, close, review }: { who: string; close: () =>
   const [live, setLive] = useState(false), [lines, setLines] = useState<Msg[]>([]), [text, setText] = useState('')
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [muted, setMuted] = useState(false)
   const [captions, setCaptions] = useState(false), [voice, setVoice] = useState(''), [word, setWord] = useState('')
+  const speaking = useSpeaker() === who
   const all = useRef<Msg[]>([]), alive = useRef(true), mute = useRef(false)
   mute.current = muted
   useEffect(() => { alive.current = true; return () => { alive.current = false; hush() } }, [])
@@ -54,10 +56,11 @@ export default function Call({ who, close, review }: { who: string; close: () =>
   }
   const round = 'grid size-16 place-items-center rounded-full'
   return (
-    <div role="dialog" aria-label={`Call with ${name}`} className="fixed inset-0 z-[45] flex flex-col items-center overflow-y-auto bg-ink px-6 py-[max(2.5rem,env(safe-area-inset-top))] text-center" style={{ '--a': '#c6ff3d' } as CSSProperties}>
+    <div role="dialog" aria-label={`Call with ${name}`} className="fixed inset-0 z-[45] flex flex-col items-center overflow-y-auto bg-ink px-6 py-[max(2.5rem,env(safe-area-inset-top))] text-center" style={{ '--a': ART[who]?.color ?? '#c3f73a', background: `radial-gradient(90% 60% at 50% 20%, ${ART[who]?.color ?? '#8155ff'}66, #161020 75%)`, backgroundColor: '#161020' } as CSSProperties}>
       <span className="label">AI character · {live ? 'call in progress' : 'incoming call'}</span>
-      <div className={`mt-6 rounded-full ${!live || busy ? 'ring-soft' : ''}`}><Avatar look={CAST[who] ?? CAST.jade} size={live ? 110 : 150} label={name} /></div>
-      <h2 className="mt-4 text-3xl font-black">{name}</h2>
+      <div className={`mt-6 rounded-full ${!live || busy ? 'ring-soft' : ''}`}><Character id={who} size={live ? 130 : 180} label={name} mood={speaking ? 'speaking' : busy ? 'thinking' : live ? 'listening' : 'idle'} /></div>
+      <h2 className="mt-4 text-4xl font-black">{name}</h2>
+      {speaking && <div className="bars mt-2 flex items-center gap-1.5" aria-label={`${name} is speaking`}>{[0, 1, 2, 3, 4, 5, 6].map(i => <i key={i} style={{ animationDelay: `-${i * 0.13}s` }} />)}</div>}
       {!live ? <div className="mt-auto w-full max-w-xs space-y-6">
         <div className="flex justify-between">
           <button aria-label="Decline" className="grid size-20 place-items-center rounded-full bg-coral text-ink" onClick={close}><PhoneOff /></button>

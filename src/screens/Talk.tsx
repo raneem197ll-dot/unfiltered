@@ -10,7 +10,9 @@ import { canSpeak } from '../lib/audio'
 import { CHARACTERS } from '../lib/content'
 import { useData, update, detectUsage, getData, evidence, addMistakes, discover, type Msg } from '../lib/store'
 import { api } from '../lib/api'
-import Avatar, { CAST, BG } from '../Avatar'
+import Avatar from '../Avatar'
+import Character, { ART } from '../art/Cast'
+import { useSpeaker } from '../lib/voice'
 import Recorder from '../Recorder'
 
 const nameOf = (id: string) => CHARACTERS.find(c => c.id === id)?.name ?? id
@@ -33,6 +35,7 @@ export default function Talk({ start }: { start?: string }) {
   const [fix, setFix] = useState<{ natural: string; note: string } | null>(null)
   const end = useRef<HTMLDivElement>(null)
   const [voice, setVoice] = useState(false), [review, setReview] = useState<{ good: string; fixes: { said: string; better: string; why: string }[] } | null>(null)
+  const speaking = useSpeaker()
   const [word, setWord] = useState<{ phrase: string; context: string } | null>(null)
   useEffect(() => { if (msgs.length) end.current?.scrollIntoView({ block: 'nearest' }) }, [msgs.length])
   const save = (id: string, m: Msg[]) => update(x => ({ chats: { ...x.chats, [id]: m.slice(-60) } }))
@@ -84,15 +87,15 @@ export default function Talk({ start }: { start?: string }) {
     try { setFix(await api.naturalize(text.trim())) } catch (e) { setError((e as Error).message) }
     setBusy('')
   }
-  const color = group ? '#c6ff3d' : BG[CAST[who].bg]
+  const color = group ? '#c3f73a' : ART[who].color
   return (
     <div className="space-y-3" style={{ '--a': color } as CSSProperties}>
-      <h1 className="py-3 text-3xl font-black">Talk</h1>
+      <h1 className="py-3 text-4xl font-black">{group ? 'The GC' : nameOf(who)}</h1>
       <div className="flex gap-3 overflow-x-auto pb-2">
         {[{ id: 'gc', name: 'The GC' }, ...CHARACTERS].map(c => (
           <button key={c.id} disabled={!!busy} aria-pressed={who === c.id} onClick={() => { setWho(c.id); setFix(null); setReview(null); setError('') }} className="flex w-16 shrink-0 flex-col items-center gap-1 text-xs">
             <span className={`rounded-full border-2 p-0.5 transition ${who === c.id ? 'border-accent scale-105' : 'border-transparent'}`}>
-              {c.id === 'gc' ? <span className="grid size-13 place-items-center rounded-full bg-gradient-to-br from-lime via-cyan to-pink text-lg font-black text-ink">GC</span> : <Avatar look={CAST[c.id]} size={52} label="" />}
+              {c.id === 'gc' ? <span className="grid size-13 place-items-center rounded-full bg-gradient-to-br from-lime via-cyan to-pink text-lg font-black text-ink">GC</span> : <Character id={c.id} size={52} mood={speaking === c.id ? 'speaking' : busy && who === c.id ? 'thinking' : 'idle'} />}
             </span>{c.name}
           </button>))}
       </div>
@@ -110,7 +113,7 @@ export default function Talk({ start }: { start?: string }) {
         {!msgs.length && <p className="py-8 text-center text-sm text-mute">Say something, or let them start. Lost? Tap any word, or just ask.</p>}
         {msgs.map((m, i) => m.role === 'user'
           ? <div key={i} className="flex items-end justify-end gap-2"><p className="max-w-[78%] rounded-3xl bg-accent px-4 py-2.5 text-ink">{m.content}</p><Avatar look={d.me.look} size={30} label="you" /></div>
-          : <div key={i} className="flex items-end gap-2"><Avatar look={CAST[m.by ?? who] ?? CAST.jade} size={30} label="" /><p className="max-w-[72%] rounded-3xl bg-panel px-4 py-2.5">{group && <b className="block text-xs" style={{ color: BG[CAST[m.by!]?.bg ?? 0] }}>{nameOf(m.by!)}</b>}{m.content.split(/(\s+)/).map((w, k) => { const clean = w.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ''); return clean ? <span key={k} role="button" tabIndex={0} className="cursor-pointer rounded active:bg-white/15" onClick={() => setWord({ phrase: clean, context: m.content })} onKeyDown={e => e.key === 'Enter' && setWord({ phrase: clean, context: m.content })}>{w}</span> : w })}</p>{canSpeak() && <button aria-label="Play message" className="p-2 text-mute" onClick={() => void speakAs(m.by ?? who, m.content)}><Volume2 size={16} /></button>}</div>)}
+          : <div key={i} className="flex items-end gap-2"><Character id={m.by ?? who} size={34} mood={speaking === (m.by ?? who) && i === msgs.length - 1 ? 'speaking' : /😂|🤣|lol|haha/i.test(m.content) ? 'laughing' : /\?!|no way|wait,? what/i.test(m.content) ? 'surprised' : 'idle'} /><p className="max-w-[72%] rounded-3xl bg-panel px-4 py-2.5">{group && <b className="block text-xs" style={{ color: ART[m.by!]?.color }}>{nameOf(m.by!)}</b>}{m.content.split(/(\s+)/).map((w, k) => { const clean = w.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ''); return clean ? <span key={k} role="button" tabIndex={0} className="cursor-pointer rounded active:bg-white/15" onClick={() => setWord({ phrase: clean, context: m.content })} onKeyDown={e => e.key === 'Enter' && setWord({ phrase: clean, context: m.content })}>{w}</span> : w })}</p>{canSpeak() && <button aria-label="Play message" className="p-2 text-mute" onClick={() => void speakAs(m.by ?? who, m.content)}><Volume2 size={16} /></button>}</div>)}
         {busy === 'send' && <p className="flex items-center gap-2 text-sm text-mute"><Loader2 size={14} className="animate-spin" /> typing…</p>}
         <div ref={end} />
       </div>

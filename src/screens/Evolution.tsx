@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useData } from '../lib/store'
 import { weekly, streak, xp } from '../lib/stats'
 import { team, OPTIONAL } from '../lib/agents'
@@ -7,6 +8,7 @@ import { VERSION, OBJECTIVES } from '../lib/bank'
 import { baseline, genome, habits, learningDNA, milestones, NEEDED } from '../lib/insights'
 import type { Go } from '../App'
 import TimeMachine from '../TimeMachine'
+import Wrapped from '../Wrapped'
 import { STATES } from '../lib/memory'
 import { WEEKS } from '../lib/curriculum'
 import { current } from '../lib/plan'
@@ -21,7 +23,9 @@ export default function Evolution({ go }: { go: Go }) {
   const items = Object.values(d.items), wk = weekly(d), silent = d.readings.filter(r => r.silent)
   return (
     <div className="space-y-3">
-      <h1 className="py-3 text-3xl font-black">Evolution</h1>
+      <h1 className="py-3 text-4xl font-black">Your sixteen worlds</h1>
+      <Worlds now={t.week} />
+      <Wrapped />
       <div className="grid grid-cols-2 gap-3">
         <div className="card"><span className="label">First reading</span><b className="block text-3xl">{paced[0]?.wpm ?? '—'}</b><span className="text-xs text-mute">words/min</span></div>
         <div className="card"><span className="label">Latest</span><b className="block text-3xl text-lime">{paced.length > 1 ? paced.at(-1)!.wpm : '—'}</b><span className="text-xs text-mute">{paced.length > 1 ? 'different texts, rough comparison' : 'needs two recordings'}</span></div>
@@ -86,4 +90,22 @@ export default function Evolution({ go }: { go: Go }) {
           </details>))}
       </section>
     </div>)
+}
+
+const PLANET = ['#ff497d', '#8155ff', '#ffce45', '#c3f73a', '#35d7f3', '#ff793f']
+/** Sixteen chapters on a winding path. Numbers are expressions really recorded that week. */
+function Worlds({ now }: { now: number }) {
+  const d = useData(), [open, setOpen] = useState(Math.min(now, 16))
+  const seen = (i: number) => new Set(d.events.filter(e => e.at >= d.start + i * 7 * 86_400_000 && e.at < d.start + (i + 1) * 7 * 86_400_000).map(e => e.id)).size
+  const w = WEEKS[open - 1]
+  return (
+    <section>
+      <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-6">{WEEKS.map((x, i) => (
+        <button key={x.title} aria-pressed={open === i + 1} aria-label={`Week ${i + 1}: ${x.title}`} onClick={() => setOpen(i + 1)} className={`display grid shrink-0 place-items-center rounded-full border-4 text-xl font-black text-ink transition ${open === i + 1 ? 'size-24 border-dream' : 'size-16 border-ink'} ${i + 1 > now ? 'opacity-45' : ''}`} style={{ background: `radial-gradient(circle at 32% 28%, #f8f1ff, ${PLANET[i % 6]} 48%, #161020 120%)`, translate: `0 ${i % 2 ? 18 : -18}px` }}>{i + 1}</button>))}</div>
+      <div className="pop" style={{ ['--a' as string]: PLANET[(open - 1) % 6] }}>
+        <p className="text-xs font-black uppercase tracking-widest">Week {open}{open > now ? ' · ahead of you' : ''}</p>
+        <h2 className="text-2xl font-black">{w.title}</h2>
+        <p className="mt-1 text-sm font-semibold">{open > now ? 'No evidence yet.' : `Expressions recorded in this chapter: ${seen(open - 1)}`}</p>
+      </div>
+    </section>)
 }

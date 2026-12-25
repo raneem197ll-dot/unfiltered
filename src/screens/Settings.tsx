@@ -28,7 +28,8 @@ export default function Settings() {
           <button className="btn" onClick={() => void run(async () => { await disablePush(); return 'Notifications off.' })}>Turn off</button>
         </div>
       </section>
-      <label className={toggle}>Click sounds<input type="checkbox" className="size-5 accent-accent" checked={!d.muted} onChange={e => update(() => ({ muted: !e.target.checked }))} /></label>
+      <label className={toggle}>Sound effects<input type="checkbox" className="size-5 accent-accent" checked={!d.muted} onChange={e => update(() => ({ muted: !e.target.checked }))} /></label>
+      <label className={toggle}>Calm graphics (stops background motion)<input type="checkbox" className="size-5 accent-accent" checked={d.calm} onChange={e => update(() => ({ calm: e.target.checked }))} /></label>
       <label className={toggle}>Keep recordings on this device ({count})<input type="checkbox" className="size-5 accent-accent" checked={d.keepAudio} onChange={e => update(() => ({ keepAudio: e.target.checked }))} /></label>
       <div className="card flex flex-wrap gap-2">
         <button className="btn" onClick={() => void run(async () => { await api.backup(getData()); return 'Backed up.' })}>Back up</button>

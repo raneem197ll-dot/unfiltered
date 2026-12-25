@@ -2,20 +2,23 @@ import { useState } from 'react'
 import { ThumbsUp, ThumbsDown, ExternalLink, Plus } from 'lucide-react'
 import { useData, update } from '../lib/store'
 import Music from '../Music'
+import Portals from '../Portals'
 import Missions from '../Missions'
 import { field } from '../ui'
+import type { Go } from '../App'
 
 const CHANNELS = ['Michael Reeves', 'Answer in Progress', 'Cleo Abram', 'Ryan Trahan', 'Corridor Crew', 'Smosh Pit', 'OfflineTV', 'Drew Gooden', 'Danny Gonzalez', 'William Osman', 'Vsauce', 'Fireship']
 const SUBS = ['CasualConversation', 'PointlessStories', 'BenignExistence', 'AskReddit', 'College', 'ChangeMyView', 'ProgrammerHumor']
 const yt = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`
 
-export default function Discover() {
+export default function Discover({ go }: { go: Go }) {
   const d = useData(), [song, setSong] = useState('')
   const rate = (c: string, v: number) => update(x => ({ taste: { ...x.taste, [c]: x.taste[c] === v ? 0 : v } }))
   const sorted = [...CHANNELS].sort((a, b) => (d.taste[b] ?? 0) - (d.taste[a] ?? 0))
   return (
     <div className="space-y-3">
-      <h1 className="py-3 text-3xl font-black">Rabbit Hole</h1>
+      <h1 className="py-3 text-4xl font-black">Rabbit Hole</h1>
+      <Portals go={go} />
       <p className="text-xs text-mute">Real links that open outside the app. Your thumbs reorder the list.</p>
       <Missions />
       {sorted.map(c => <div key={c} className="card flex items-center gap-2 !py-3"><a className="flex flex-1 items-center gap-2 font-bold" href={yt(c)} target="_blank" rel="noreferrer">{c} <ExternalLink size={14} /></a>

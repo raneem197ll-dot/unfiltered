@@ -138,3 +138,17 @@ describe('older prompt gaps', () => {
     expect(allocate(d, ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], t0).length).toBeLessThanOrEqual(4)
   })
 })
+
+import { CHAOS, pick } from '../src/lib/chaos'
+
+describe('chaos button', () => {
+  it('every entry leads somewhere and recent ones do not repeat', () => {
+    expect(CHAOS.every(c => c.say || c.call || c.go)).toBe(true)
+    const seen: string[] = []
+    for (let i = 0; i < 60; i++) {
+      const c = pick(seen)
+      expect(seen.slice(-8)).not.toContain(c.title)
+      seen.push(c.title)
+    }
+  })
+})

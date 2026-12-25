@@ -3,10 +3,24 @@ import { api } from './lib/api'
 import { useData, update, evidence, getData } from './lib/store'
 import { allocate, containsForm } from './lib/discovery'
 import { current } from './lib/plan'
-import { Busy, Err, Chips } from './ui'
+import { Busy, Err } from './ui'
 import WordSheet from './WordSheet'
 
 const SERIES = ['The Glitch', 'Campus Chaos', 'The Weird Lab', 'Unhinged Roommates', 'The Rabbit Hole'] as const
+const SKY = [['#35d7f3', '#161020'], ['#ff793f', '#8155ff'], ['#c3f73a', '#07405c'], ['#ff497d', '#ffce45'], ['#8155ff', '#161020']]
+/** Original covers, drawn in code. */
+function Cover({ n }: { n: number }) {
+  const [a, b] = SKY[n]
+  return (
+    <svg viewBox="0 0 120 170" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
+      <rect width="120" height="170" fill={b} />
+      {n === 0 && [20, 38, 52, 76, 98].map((y, i) => <rect key={y} x={i % 2 ? 30 : 8} y={y} width={60 + i * 6} height="9" fill={i % 2 ? '#ff497d' : a} />)}
+      {n === 1 && <><circle cx="84" cy="44" r="30" fill="#ffce45" /><path d="M0 120L22 70H44L44 100H70V52H92V90H120V170H0Z" fill={a} /></>}
+      {n === 2 && <><path d="M46 30h28v30l26 56q4 14-12 14H32q-16 0-12-14l26-56Z" fill="none" stroke="#f8f1ff" strokeWidth="5" /><path d="M32 100h56l11 24H21Z" fill={a} />{[[52, 84, 7], [70, 66, 4], [64, 20, 6]].map(([x, y, r]) => <circle key={y} cx={x} cy={y} r={r} fill={a} />)}</>}
+      {n === 3 && <><path d="M14 130V60L60 24L106 60V130Z" fill={a} /><rect x="28" y="72" width="22" height="24" fill="#161020" /><rect x="70" y="72" width="22" height="24" fill="#f8f1ff" /><circle cx="81" cy="84" r="6" fill="#161020" /></>}
+      {n === 4 && [54, 42, 30, 18, 8].map((r, i) => <ellipse key={r} cx={60 + i * 4} cy={70 + i * 6} rx={r} ry={r * 0.8} fill={i % 2 ? '#161020' : a} />)}
+    </svg>)
+}
 /** Ongoing original stories for reading for fun. No quiz attached. */
 export default function Series() {
   const d = useData()
@@ -27,7 +41,7 @@ export default function Series() {
   return (
     <section className="space-y-3">
       <h2 className="label pt-2">Series · AI-written, just for fun</h2>
-      <Chips all={SERIES} value={name} set={setName} />
+      <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-3">{SERIES.map((s, i) => <button key={s} aria-pressed={s === name} onClick={() => setName(s)} className={`relative h-44 w-32 shrink-0 overflow-hidden rounded-3xl border-4 text-left transition ${s === name ? 'border-dream -translate-y-1' : 'border-ink'}`}><Cover n={i} /><b className="display absolute inset-x-2 bottom-2 rounded-xl bg-ink/80 px-2 py-1 text-sm leading-tight">{s}</b></button>)}</div>
       {story && <article className="card space-y-3"><span className="label">Episode {story.episode}</span><h3 className="text-xl font-black">{story.title}</h3>
         <p className="whitespace-pre-line text-lg leading-loose">{story.text.split(/(\s+)/).map((w, k) => { const c = w.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ''); return c ? <span key={k} role="button" tabIndex={0} onClick={() => setWord(c)}>{w}</span> : w })}</p></article>}
       <button className="btn btn-lime w-full" disabled={busy} onClick={next}>{story ? 'Next episode' : 'Start this series'}</button>

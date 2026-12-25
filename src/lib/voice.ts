@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { getCode } from './api'
 import { speak, speakLines, stopSpeaking } from './audio'
 // Natural voices come from the server. Without it (preview, offline, daily limit) the device voice reads instead.
@@ -5,10 +6,24 @@ import { speak, speakLines, stopSpeaking } from './audio'
 let player: HTMLAudioElement | null = null, turn = 0
 const cache = new Map<string, string>()
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA='
+// who is audible right now, so faces can move with the sound
+let speaker = '', watch = 0
+const listeners = new Set<() => void>()
+const setSpeaker = (who: string) => { speaker = who; listeners.forEach(f => f()) }
+function track(who: string) {
+  clearInterval(watch); setSpeaker(who)
+  let quiet = 0
+  watch = window.setInterval(() => {
+    const on = (player && !player.paused) || (typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking)
+    quiet = on ? 0 : quiet + 1
+    if (quiet > 3) { clearInterval(watch); setSpeaker('') }
+  }, 250)
+}
+export const useSpeaker = () => useSyncExternalStore(f => { listeners.add(f); return () => void listeners.delete(f) }, () => speaker)
 const natural = () => !!getCode() && !(globalThis as any).claude
 /** Call inside a tap so iOS lets audio play later. */
 export function unlockAudio() { try { if (player) return; player = new Audio(SILENCE); void player.play().catch(() => {}) } catch { /* device voice still works */ } }
-export function hush() { turn++; player?.pause(); stopSpeaking() }
+export function hush() { turn++; clearInterval(watch); setSpeaker(''); player?.pause(); stopSpeaking() }
 
 async function source(character: string, text: string) {
   const key = `${character}|${text}`
@@ -32,6 +47,7 @@ function play(url: string, rate: number) {
 export async function speakAs(character: string, text: string): Promise<'natural' | 'device'> {
   hush(); unlockAudio()
   const mine = turn
+  track(character)
   if (natural()) try {
     const url = await source(character, text)
     if (mine === turn) void play(url, 1).catch(() => speak(text))

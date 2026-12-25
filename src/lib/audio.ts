@@ -53,3 +53,9 @@ export function speakLines(lines: { who: string; text: string }[], rate = 1) {
   }
 }
 export const stopSpeaking = () => canSpeak() && speechSynthesis.cancel()
+
+/** Little original chimes, synthesized here. Nothing to license. */
+export function chime(kind: 'discover' | 'save' | 'portal') {
+  const notes = kind === 'discover' ? [520, 780, 1040] : kind === 'save' ? [660, 990] : [300, 450]
+  notes.forEach((f, i) => setTimeout(() => click(f * 2), i * 70))
+}

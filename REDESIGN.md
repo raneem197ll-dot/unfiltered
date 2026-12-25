@@ -1,0 +1,29 @@
+# Creative redesign (v1.0): what is real
+
+## Built
+- Five colour worlds, time-of-day details, seven mood atmospheres, portal transitions, calm-graphics switch, reduced-motion support, background motion paused when hidden
+- Blot, the mascot; seven character silhouettes with idle, thinking, speaking, listening, laughing and surprised faces
+- Home world, Chaos Button (22 hand-written entries), vibe stickers, daily trail
+- Memory Galaxy (2.5D canvas, drag and tap) with Word Lore from recorded events, plus searchable list
+- Sixteen-chapter path, English Wrapped (30 days), Rabbit Hole portals, story covers, call screen
+- Arcade: Word Rescue and Sentence Remix (Sound Lab is the sound duel)
+
+## Not built yet
+- Story Detective, Listening Escape Room, Vocabulary Infection, Context Switch
+- Full 3D worlds (only the intro uses Three.js); Rive or Lottie animation
+- Voice notes, reply threads, characters starting chats by themselves (beyond notifications)
+- Scene illustrations and animated chapter openings; animated syllable and grammar diagrams
+- Segment looping and bookmarks in On Air; multiple accents
+- Separate volume controls for music and voices; graphics quality levels beyond calm on/off
+- Route splitting
+
+## Limits
+- Speaking faces and bars follow "audio is playing". No lip sync or audio analysis.
+- Rabbit Hole "Watch" and "Read" open searches; sources are not verified by the app.
+
+## Measurements and tests
+- Unit tests and a Chromium run at 390 px: no horizontal overflow, no page errors, AI replaced by a stub.
+- Not measured: frame rate, load time, a real iPhone, contrast audit, screen reader.
+
+## Assets
+All art is drawn in code for this project. Sounds are synthesized. Font: Bricolage Grotesque (SIL OFL 1.1). Icons: Lucide (ISC).

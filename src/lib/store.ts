@@ -16,13 +16,13 @@ export interface Seen { at: number; count: number; example: string }
 export interface Story { episode: number; title: string; text: string; summary: string }
 export interface ReadingLog { at: number; passage: string; wpm?: number; silent?: number; matched?: number; total?: number; correct?: number; asked?: number }
 export interface Data {
-  gaps: Gap[]; missions: Mission[]; off: string[]
+  gaps: Gap[]; missions: Mission[]; off: string[]; mood: string; chaos: string[]; calm: boolean
   asked: Record<string, number>; grammar: Record<string, Seen>; said: { text: string; heard: string }[]; series: Record<string, Story>; outside: { at: number; got: number }[]; snooze: number
   items: Record<string, Item>; readings: ReadingLog[]; chats: Record<string, Msg[]>
   events: { at: number; ev: Evidence; id: string; ctx: string }[]
   start: number; log: Log[]; mistakes: Mistake[]; ai: number; taste: Record<string, number>; songs: string[]; material: string; episode: Episode | null; minutes: number; consent: { mic?: number }; me: Me; sounds: Record<string, { ok: number; total: number }>; muted: boolean; keepAudio: boolean; seenIntro: boolean
 }
-export const empty = (): Data => ({ off: [], gaps: [], missions: [], asked: {}, grammar: {}, said: [], series: {}, outside: [], snooze: 0, start: 0, log: [], mistakes: [], ai: 0, taste: {}, songs: [], material: '', episode: null, minutes: 60, items: {}, readings: [], chats: {}, events: [], consent: {}, me: { look: { skin: 1, style: 0, color: 0, extra: 0, mouth: 0, bg: 0 }, vibes: [], about: '' }, sounds: {}, muted: false, keepAudio: false, seenIntro: false })
+export const empty = (): Data => ({ mood: '', chaos: [], calm: false, off: [], gaps: [], missions: [], asked: {}, grammar: {}, said: [], series: {}, outside: [], snooze: 0, start: 0, log: [], mistakes: [], ai: 0, taste: {}, songs: [], material: '', episode: null, minutes: 60, items: {}, readings: [], chats: {}, events: [], consent: {}, me: { look: { skin: 1, style: 0, color: 0, extra: 0, mouth: 0, bg: 0 }, vibes: [], about: '' }, sounds: {}, muted: false, keepAudio: false, seenIntro: false })
 
 let data = empty(), ready = false, db: IDBDatabase | null = null, broken = false
 const subs = new Set<() => void>()
