@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Volume2, ArrowLeft, Split } from 'lucide-react'
 import { PASSAGES, type Passage } from '../lib/content'
 import { evidence, update, useData } from '../lib/store'
@@ -15,8 +15,8 @@ export default function Read({ start }: { start?: string }) {
   return (
     <div className="space-y-3">
       <h1 className="py-3 text-3xl font-black">Read</h1>
-      {PASSAGES.map(x => (
-        <button key={x.id} className="card block w-full text-left transition hover:border-lime" onClick={() => { if (containsChunk(x.text, x.chunk)) evidence(x.chunk, 'exposure', `reading:${x.id}`); setP(x) }}>
+      {PASSAGES.map((x, n) => (
+        <button key={x.id} style={{ '--a': ['#4fe3ff', '#ffc24b', '#a78bfa', '#ff6fb5', '#c6ff3d', '#ff7a6b'][n % 6] } as CSSProperties} className="card tint block w-full text-left transition active:scale-[0.98]" onClick={() => { if (containsChunk(x.text, x.chunk)) evidence(x.chunk, 'exposure', `reading:${x.id}`); setP(x) }}>
           <span className="label">{x.topic}{readings.some(r => r.passage === x.id) && ' · read'}</span>
           <span className="mt-2 block text-xl font-bold">{x.title}</span>
         </button>))}
@@ -61,7 +61,7 @@ function Reader({ p, back }: { p: Passage; back: () => void }) {
       <h1 className="text-2xl font-black">{p.title}</h1>
       <article className="card text-lg leading-loose">
         {split ? sentences.map((s, i) => (
-          <p key={i} className="mb-3 border-l-2 border-lime/40 pl-3">
+          <p key={i} className="mb-3 border-l-2 border-accent/40 pl-3">
             {s.trim().split(/(?<=,)\s+|\s+(?=(?:and|but|because|so|until|while|yet|if)\b)/).map((c, k) => <span key={k} className="block">{c}</span>)}
           </p>)) : p.text}
       </article>
@@ -78,7 +78,7 @@ function Reader({ p, back }: { p: Passage; back: () => void }) {
           <div className="grid grid-cols-3 gap-2 text-center">
             {[[`${report.matched}/${report.total}`, 'words matched'], [report.wpm, 'words / min'], [report.repeats, 'repeats']].map(([v, l]) => <div key={l}><b className="text-2xl">{v}</b><span className="block text-xs text-mute">{l}</span></div>)}
           </div>
-          <p className="leading-loose">{report.marks.map((m, i) => <span key={i} title={m.heard} className={m.status === 'ok' ? 'text-mute' : m.status === 'missed' ? 'text-red-400 line-through' : 'text-lime underline'}>{m.word}{m.heard && <small> ({m.heard})</small>} </span>)}</p>
+          <p className="leading-loose">{report.marks.map((m, i) => <span key={i} title={m.heard} className={m.status === 'ok' ? 'text-mute' : m.status === 'missed' ? 'text-red-400 line-through' : 'text-accent underline'}>{m.word}{m.heard && <small> ({m.heard})</small>} </span>)}</p>
           <p className="text-xs text-mute">Transcription can mishear you or silently fix a mistake.</p>
           {take?.wav && <button className="btn" onClick={assess}>Pronunciation score</button>}
           {scoreNote && <p className="text-sm">{scoreNote}</p>}
@@ -88,7 +88,7 @@ function Reader({ p, back }: { p: Passage; back: () => void }) {
       {p.questions.map((q, i) => (
         <div key={i} className="card space-y-2">
           <span className="label">{q.skill}</span><p className="font-medium">{q.q}</p>
-          {q.options.map((o, k) => <button key={k} onClick={() => answer(i, k)} className={`btn w-full justify-start text-left ${i in answers && k === q.answer ? 'border-lime text-lime' : answers[i] === k ? 'border-red-500 text-red-400' : ''}`}>{o}{i in answers && k === q.answer && ' ✓'}</button>)}
+          {q.options.map((o, k) => <button key={k} onClick={() => answer(i, k)} className={`btn w-full justify-start text-left ${i in answers && k === q.answer ? 'border-accent text-accent' : answers[i] === k ? 'border-red-500 text-red-400' : ''}`}>{o}{i in answers && k === q.answer && ' ✓'}</button>)}
         </div>))}
     </div>)
 }

@@ -33,6 +33,44 @@ export const PASSAGES: Passage[] = [
       { skill: 'Tone', q: 'The last sentence sounds', options: ['formal', 'playful', 'angry'], answer: 1 },
       { skill: 'Author’s intention', q: '“Researchers still argue” tells you', options: ['the question is not settled', 'scientists dislike octopuses', 'the writer is wrong'], answer: 0 },
     ] },
+  { id: 'club', topic: 'Student life', title: 'The meeting that could have been a text', chunk: 'hear me out',
+    text: "Our club meeting ran for ninety minutes, and we decided exactly one thing: to meet again. Halfway through, Noura said, \"Okay, hear me out.\" She suggested that everyone write their update before we meet, so the room is only for arguments. Some people hated it because they enjoy talking. We tried it anyway. The next meeting took twenty minutes, and two members complained that they had nothing to do with their evening.",
+    questions: [
+      { skill: 'Detail', q: 'What did Noura suggest?', options: ['Cancel all meetings', 'Write updates beforehand', 'Meet twice a week'], answer: 1 },
+      { skill: 'Tone', q: 'The story is mostly', options: ['dry and funny', 'sad', 'very formal'], answer: 0 },
+      { skill: 'Inference', q: 'The idea worked because', options: ['talking time was saved for disagreements', 'fewer people came', 'nobody had opinions'], answer: 0 },
+    ] },
+  { id: 'start', topic: 'Startups', title: 'Free is not a price', chunk: 'what’s the catch',
+    text: "When Sara offered her study app for free, two thousand students signed up in a week. Her friends called it a success. Then she asked for three dollars a month, and forty stayed. At first it felt like a disaster. But those forty sent her long messages about what was broken, and they came back every day. The free crowd had told her the idea sounded nice. The paying ones told her what it was worth.",
+    questions: [
+      { skill: 'Main idea', q: 'The point is that', options: ['free users show less than paying users', 'apps should never be free', 'students have no money'], answer: 0 },
+      { skill: 'Detail', q: 'How many stayed after the price?', options: ['Two thousand', 'Forty', 'Three'], answer: 1 },
+      { skill: 'Argument structure', q: 'The last two sentences', options: ['contrast two groups', 'list steps', 'apologize'], answer: 0 },
+    ] },
+  { id: 'sky', topic: 'Sci-Fi', title: 'Old light', chunk: 'you got me there',
+    text: "My brother claims he lives in the present. I told him that sunlight is about eight minutes old when it reaches us, and some starlight left home before he was born. \"So the night sky is basically an old group chat,\" he said, \"and I'm reading it late.\" I wanted to correct him, but honestly, you got me there is all I could say.",
+    questions: [
+      { skill: 'Detail', q: 'How old is sunlight when it arrives?', options: ['About eight minutes', 'About eight seconds', 'About eight years'], answer: 0 },
+      { skill: 'Inference', q: 'The brother compares the sky to a group chat because', options: ['messages can be read long after they were sent', 'stars talk to each other', 'he is bored'], answer: 0 },
+      { skill: 'Personal connection', q: 'The writer ends up', options: ['accepting his point', 'winning the argument', 'leaving the room'], answer: 0 },
+    ] },
+]
+export const PAIRS: [string, string, string][] = [
+  ['ship','sheep','short i / long ee'], ['price','prize','s / z'], ['advice','advise','s / z'], ['fan','van','f / v'], ['pill','bill','p / b'],
+  ['think','sink','th / s'], ['ship','chip','sh / ch'], ['work','worth','k / th'], ['breathe','breed','th / d'], ['quiet','quite','two syllables / one'],
+  ['feeling','filling','long ee / short i'], ['though','tough','spelling: ough'],
+]
+export const FAMILIES: { base: string; gloss: string; words: { parts: [string, string, string]; say: string; job: string }[] }[] = [
+  { base: 'predict', gloss: 'say what will happen: pre (before) + dict (say)', words: [
+    { parts: ['', 'predict', ''], say: 'pre-DICT', job: 'verb' }, { parts: ['', 'predict', 'able'], say: 'pre-DICT-a-ble', job: 'adjective' },
+    { parts: ['un', 'predict', 'able'], say: 'un-pre-DICT-a-ble', job: 'adjective: not' }, { parts: ['', 'predict', 'ion'], say: 'pre-DIC-tion', job: 'noun' },
+    { parts: ['', 'predict', 'ability'], say: 'pre-dict-a-BIL-i-ty', job: 'noun: quality' } ] },
+  { base: 'depreciate', gloss: 'lose value over time', words: [
+    { parts: ['', 'depreciate', ''], say: 'de-PRE-ci-ate', job: 'verb' }, { parts: ['', 'depreciat', 'ion'], say: 'de-pre-ci-A-tion', job: 'noun' },
+    { parts: ['', 'depreciat', 'ed'], say: 'de-PRE-ci-at-ed', job: 'past / adjective' } ] },
+  { base: 'develop', gloss: 'grow or build something over time', words: [
+    { parts: ['', 'develop', ''], say: 'de-VEL-op', job: 'verb' }, { parts: ['', 'develop', 'er'], say: 'de-VEL-op-er', job: 'noun: person' },
+    { parts: ['', 'develop', 'ment'], say: 'de-VEL-op-ment', job: 'noun' }, { parts: ['under', 'develop', 'ed'], say: 'un-der-de-VEL-oped', job: 'adjective' } ] },
 ]
 export const CHARACTERS = [
   { id: 'jade', name: 'Jade', tag: 'The Menace' },

@@ -36,7 +36,7 @@ export default function Echo() {
       <select aria-label="Expression" className="card w-full py-3" value={c} onChange={e => { setC(+e.target.value); setS(0); setTake(null) }}>
         {CHUNKS.map((x, i) => <option key={i} value={i}>{s >= 3 && i === c ? 'Recalling…' : x.text}</option>)}
       </select>
-      <div className="flex gap-1">{STEPS.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i <= s ? 'bg-lime' : 'bg-line'}`} />)}</div>
+      <div className="flex gap-1">{STEPS.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i <= s ? 'bg-accent' : 'bg-line'}`} />)}</div>
       <section className="card min-h-52 space-y-3">
         <span className="label">{s + 1}. {step.name}</span>
         <p className="text-sm text-mute">{s === 4 ? chunk.change : step.tip}</p>
@@ -50,7 +50,7 @@ export default function Echo() {
       {s > 0 && <Recorder key={`${c}-${s}`} onTake={onTake} label="Say it" />}
       {take && <audio controls src={take.url} className="w-full" />}
       {take?.problem && <p className="card text-sm">{take.problem} Nothing was counted; compare by ear.</p>}
-      {take?.transcript != null && <p className="card text-sm">Heard: “{take.transcript}”<br /><span className={hit ? 'text-lime' : 'text-mute'}>{hit ? 'The expression is in there.' : 'The expression didn’t come through.'}</span></p>}
+      {take?.transcript != null && <p className="card text-sm">Heard: “{take.transcript}”<br /><span className={hit ? 'text-accent' : 'text-mute'}>{hit ? 'The expression is in there.' : 'The expression didn’t come through.'}</span></p>}
       <button className="btn w-full" onClick={next}>{s < 4 ? 'Next step' : 'Next expression'} <ChevronRight size={16} /></button>
     </div>)
 }

@@ -7,9 +7,9 @@ export interface ReadingLog { at: number; passage: string; wpm?: number; matched
 export interface Data {
   items: Record<string, Item>; readings: ReadingLog[]; chats: Record<string, Msg[]>
   events: { at: number; ev: Evidence; id: string; ctx: string }[]
-  consent: { mic?: number }; muted: boolean; keepAudio: boolean; seenIntro: boolean
+  consent: { mic?: number }; sounds: Record<string, { ok: number; total: number }>; muted: boolean; keepAudio: boolean; seenIntro: boolean
 }
-export const empty = (): Data => ({ items: {}, readings: [], chats: {}, events: [], consent: {}, muted: false, keepAudio: false, seenIntro: false })
+export const empty = (): Data => ({ items: {}, readings: [], chats: {}, events: [], consent: {}, sounds: {}, muted: false, keepAudio: false, seenIntro: false })
 
 let data = empty(), ready = false, db: IDBDatabase | null = null, broken = false
 const subs = new Set<() => void>()

@@ -17,8 +17,8 @@ export default function Settings() {
         <input id="code" type="password" value={code} onChange={e => set(e.target.value)} className="w-full rounded-full border border-line bg-ink px-4 py-3" />
         <button className="btn btn-lime">Save and test</button>
       </form>
-      <label className={toggle}>Click sounds<input type="checkbox" className="size-5 accent-lime" checked={!d.muted} onChange={e => update(() => ({ muted: !e.target.checked }))} /></label>
-      <label className={toggle}>Keep recordings on this device ({count})<input type="checkbox" className="size-5 accent-lime" checked={d.keepAudio} onChange={e => update(() => ({ keepAudio: e.target.checked }))} /></label>
+      <label className={toggle}>Click sounds<input type="checkbox" className="size-5 accent-accent" checked={!d.muted} onChange={e => update(() => ({ muted: !e.target.checked }))} /></label>
+      <label className={toggle}>Keep recordings on this device ({count})<input type="checkbox" className="size-5 accent-accent" checked={d.keepAudio} onChange={e => update(() => ({ keepAudio: e.target.checked }))} /></label>
       <div className="card flex flex-wrap gap-2">
         <button className="btn" onClick={() => void run(async () => { await api.backup(getData()); return 'Backed up.' })}>Back up</button>
         <button className="btn" onClick={() => confirm('Replace what is on this device with your backup?') && void run(async () => { const { payload } = await api.restore(); if (!payload) return 'No backup yet.'; update(() => ({ ...empty(), ...JSON.parse(payload) })); return 'Restored.' })}>Restore</button>

@@ -1,13 +1,21 @@
 @import "tailwindcss";
-@theme { --color-ink:#0a0a0b; --color-panel:#141416; --color-line:#26262a; --color-mute:#8e8e96; --color-lime:#c6ff3d; }
+@theme { --color-ink:#0a0a0b; --color-panel:#141416; --color-line:#26262a; --color-mute:#8e8e96; --color-lime:#c6ff3d; --color-violet:#a78bfa; --color-coral:#ff7a6b; --color-cyan:#4fe3ff; --color-amber:#ffc24b; --color-pink:#ff6fb5; }
+@theme inline { --color-accent: var(--a, #c6ff3d); }
 html,body { background:var(--color-ink); color:#f4f4f5; -webkit-tap-highlight-color:transparent; }
+body { background-image: radial-gradient(90% 45% at 50% -5%, color-mix(in srgb, var(--glow, #c6ff3d) 16%, transparent), transparent); background-attachment: fixed; }
 body { font-family: ui-sans-serif, -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; overscroll-behavior-y:none; }
 input,textarea,select { font-size:16px; }
 @layer components {
   .card { @apply rounded-3xl border border-line bg-panel p-5; }
+  .tint { border-color: color-mix(in srgb, var(--a) 40%, transparent); background: linear-gradient(145deg, color-mix(in srgb, var(--a) 22%, #141416), #141416 70%); }
+  .enter > div > * { animation: rise .6s cubic-bezier(.2,.7,.2,1) both; }
+  .enter > div > :nth-child(2) { animation-delay: .06s }
+  .enter > div > :nth-child(3) { animation-delay: .12s }
+  .enter > div > :nth-child(n+4) { animation-delay: .18s }
   .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line px-5 text-sm font-medium transition duration-200 active:scale-95 disabled:opacity-40; }
-  .btn-lime { @apply border-lime bg-lime text-ink; }
+  .btn-lime { @apply border-accent bg-accent text-ink; }
   .label { @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-mute; }
 }
-:focus-visible { outline:2px solid var(--color-lime); outline-offset:2px; }
+@keyframes rise { from { opacity:0; transform:translateY(12px) } }
+:focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; }
 @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }

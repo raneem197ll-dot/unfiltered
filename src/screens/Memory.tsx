@@ -18,7 +18,7 @@ export default function Memory() {
       </div>
       {items.sort((a, b) => b.lastSeen - a.lastSeen).map(i => (
         <details key={i.id} className="card !py-3">
-          <summary className="flex cursor-pointer justify-between gap-3"><b>{i.text}</b><span className="shrink-0 text-xs text-lime">{i.state}</span></summary>
+          <summary className="flex cursor-pointer justify-between gap-3"><b>{i.text}</b><span className="shrink-0 text-xs text-accent">{i.state}</span></summary>
           <p className="mt-2 text-sm text-mute">{i.meaning}</p>
           <p className="mt-2 text-xs text-mute">Seen {i.exposures} · recalled {i.recallOk} · missed {i.recallFail} · prompted {i.prompted} · spontaneous {i.spontaneous} · contexts {i.contexts.length} · next {i.due <= Date.now() ? 'now' : `in ${Math.max(1, Math.ceil((i.due - Date.now()) / DAY))}d`}</p>
         </details>))}
@@ -29,12 +29,12 @@ function Review({ item, left }: { item: Item; left: number }) {
   const [guess, setGuess] = useState(''), [shown, setShown] = useState<boolean | null>(null)
   const check = () => setShown(containsChunk(guess, item.text))
   return (
-    <form className="card space-y-3 !border-lime/50" onSubmit={e => { e.preventDefault(); check() }}>
+    <form className="card space-y-3 !border-accent/50" onSubmit={e => { e.preventDefault(); check() }}>
       <span className="label">Pull it from memory · {left} due</span>
       <p className="text-lg font-bold">How do you {item.meaning}?</p>
       <input aria-label="Your answer" autoCapitalize="off" value={guess} onChange={e => setGuess(e.target.value)} disabled={shown !== null} className="w-full rounded-full border border-line bg-ink px-4 py-3" />
       {shown === null ? <button className="btn btn-lime" type="submit">Check</button> : <>
-        <p className="text-sm">{shown ? 'Got it.' : <>It was <b className="text-lime">{item.text}</b>.</>}</p>
+        <p className="text-sm">{shown ? 'Got it.' : <>It was <b className="text-accent">{item.text}</b>.</>}</p>
         <button type="button" className="btn" onClick={() => { evidence(item.text, shown ? 'recall' : 'fail', 'review') }}>Next</button>
       </>}
     </form>)

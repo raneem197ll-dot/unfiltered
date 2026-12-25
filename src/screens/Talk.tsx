@@ -34,11 +34,11 @@ export default function Talk() {
     <div className="space-y-3">
       <h1 className="py-3 text-3xl font-black">Talk</h1>
       <div className="grid grid-cols-3 gap-2">
-        {CHARACTERS.map(c => <button key={c.id} disabled={!!busy} onClick={() => { setWho(c.id); setFix(null); setError('') }} className={`card !p-3 text-left ${who === c.id ? '!border-lime' : ''}`}><b>{c.name}</b><span className="block text-[11px] text-mute">{c.tag} · AI</span></button>)}
+        {CHARACTERS.map(c => <button key={c.id} disabled={!!busy} onClick={() => { setWho(c.id); setFix(null); setError('') }} style={{ '--a': { jade: '#ff6fb5', alex: '#4fe3ff', ryan: '#ffc24b' }[c.id] } as React.CSSProperties} className={`card !p-3 text-left ${who === c.id ? 'tint' : ''} ${who === c.id ? '!border-accent' : ''}`}><span className="mb-2 grid size-9 place-items-center rounded-full bg-[var(--a)] font-black text-ink">{c.name[0]}</span><b>{c.name}</b><span className="block text-[11px] text-mute">{c.tag} · AI</span></button>)}
       </div>
       <div className="min-h-40 space-y-2">
         {!msgs.length && <p className="py-10 text-center text-sm text-mute">Nothing here yet. Say anything to start.</p>}
-        {msgs.map((m, i) => <p key={i} className={`w-fit max-w-[85%] rounded-3xl px-4 py-2.5 ${m.role === 'user' ? 'ml-auto bg-lime text-ink' : 'bg-panel'}`}>{m.content}</p>)}
+        {msgs.map((m, i) => <p key={i} className={`w-fit max-w-[85%] rounded-3xl px-4 py-2.5 ${m.role === 'user' ? 'ml-auto bg-accent text-ink' : 'bg-panel'}`}>{m.content}</p>)}
         <div ref={end} />
       </div>
       {error && <p role="alert" className="card text-sm">{error}</p>}
