@@ -7,7 +7,7 @@ import { Busy, Err } from './ui'
 import WordSheet from './WordSheet'
 
 const SERIES = ['The Glitch', 'Campus Chaos', 'The Weird Lab', 'Unhinged Roommates', 'The Rabbit Hole'] as const
-const TONE = ['#4fb3d9', '#e07a6e', '#45c29a', '#e06c9f', '#b07ce8']
+const TONE = ['#b8dcff', '#ffcbb3', '#b9efd9', '#ffbdd6', '#e0c2ff']
 /** A plain cloth-bound cover: one tone, one hairline. */
 function Cover({ n }: { n: number }) {
   return <span aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(165deg, ${TONE[n]}55, #111114 75%)` }}><i className="absolute inset-3 rounded-xl border border-dream/20" /></span>

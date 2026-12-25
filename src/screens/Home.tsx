@@ -48,8 +48,8 @@ export default function Home({ go }: { go: Go }) {
         </div>
         <div className="mt-8 flex justify-between">{['jade', 'casey', 'alex', 'sam', 'ryan'].map(id => <button key={id} aria-label={`Open chat with ${id}`} onClick={() => go('talk', id)} className="flex flex-col items-center gap-2"><Character id={id} size={58} /><span className="text-[11px] capitalize tracking-widest text-mute">{id}</span></button>)}</div>
       </section>
-      <button onClick={chaos} className="display flex min-h-16 w-full items-center justify-center gap-3 rounded-full text-2xl text-white transition duration-500 active:scale-[0.99]" style={{ background: 'linear-gradient(105deg,#3f3bb8,#8a3fb0 50%,#b8336f)', boxShadow: '0 14px 40px rgb(138 63 176 / .35)' }}><Zap size={18} strokeWidth={1.25} /> The Chaos Button</button>
-      {drawn && <div className="pop sheet space-y-3" style={{ ['--a' as string]: (drawn.say && ART[drawn.say[0]]?.color) || (drawn.call && ART[drawn.call]?.color) || '#4fb3d9' }}>
+      <button onClick={chaos} className="iris display flex min-h-16 w-full items-center justify-center gap-3 rounded-full text-2xl transition duration-500 active:scale-[0.98]"><Zap size={18} strokeWidth={1.25} /> The Chaos Button</button>
+      {drawn && <div className="pop sheet space-y-3" style={{ ['--a' as string]: (drawn.say && ART[drawn.say[0]]?.color) || (drawn.call && ART[drawn.call]?.color) || '#b8dcff' }}>
         <p className="text-xs font-black uppercase tracking-widest">{drawn.kind}</p><h2 className="text-3xl font-black">{drawn.title}</h2>
         <div className="flex gap-2"><button className="btn" onClick={() => start(drawn)}>Let’s go</button><button className="btn" onClick={chaos}>Something else</button></div>
       </div>}

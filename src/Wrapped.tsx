@@ -11,18 +11,18 @@ export function wrapped(d: Data, now = Date.now()) {
   const met = new Set(events.map(e => e.id)).size
   const recalls = events.filter(e => e.ev === 'recall').length, misses = events.filter(e => e.ev === 'fail').length
   const slides: { big: string; small: string; color: string }[] = []
-  if (met) slides.push({ big: String(met), small: met === 1 ? 'expression crossed your path' : 'expressions crossed your path', color: '#4fb3d9' })
-  if (own.length) slides.push({ big: String(own.length), small: `you said on your own: ${own.slice(0, 4).join(', ')}`, color: '#9d8cff' })
-  if (recalls + misses) slides.push({ big: `${recalls}/${recalls + misses}`, small: 'pulled back from memory', color: '#9d8cff' })
-  if (log.length) slides.push({ big: String(log.length), small: 'scored attempts, right or wrong', color: '#e07a6e' })
+  if (met) slides.push({ big: String(met), small: met === 1 ? 'expression crossed your path' : 'expressions crossed your path', color: '#b8dcff' })
+  if (own.length) slides.push({ big: String(own.length), small: `you said on your own: ${own.slice(0, 4).join(', ')}`, color: '#c9b6ff' })
+  if (recalls + misses) slides.push({ big: `${recalls}/${recalls + misses}`, small: 'pulled back from memory', color: '#c9b6ff' })
+  if (log.length) slides.push({ big: String(log.length), small: 'scored attempts, right or wrong', color: '#ffcbb3' })
   const weak = weekly(d, now).weakest
-  if (weak) slides.push({ big: weak, small: 'is the next thing to work on', color: '#e06c9f' })
+  if (weak) slides.push({ big: weak, small: 'is the next thing to work on', color: '#ffbdd6' })
   return slides
 }
 /** The last 30 days as a little show. Private, and only what was recorded. */
 export default function Wrapped() {
   const d = useData(), slides = wrapped(d), [i, setI] = useState<number | null>(null)
-  if (i === null) return <button className="pop flex w-full items-center gap-4 text-left" style={{ ['--a' as string]: '#e06c9f' }} onClick={() => setI(0)}><Mascot size={70} mood="excited" /><span><b className="display block text-2xl font-black">English Wrapped</b><span className="text-sm font-semibold">Your last 30 days</span></span></button>
+  if (i === null) return <button className="pop flex w-full items-center gap-4 text-left" style={{ ['--a' as string]: '#ffbdd6' }} onClick={() => setI(0)}><Mascot size={70} mood="excited" /><span><b className="display block text-2xl font-black">English Wrapped</b><span className="text-sm font-semibold">Your last 30 days</span></span></button>
   const s = slides[i]
   return (
     <div role="dialog" aria-label="English Wrapped" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-10 bg-ink p-8 text-center">

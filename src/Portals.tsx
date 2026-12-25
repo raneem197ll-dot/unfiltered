@@ -6,11 +6,11 @@ import Character from './art/Cast'
 import type { Go } from './App'
 
 const HOLES = [
-  { q: 'Why do humans dream?', color: '#b07ce8', trail: ['sleep stages', 'lucid dreaming', 'why we forget dreams'] },
-  { q: 'Can a robot feel tired?', color: '#4fb3d9', trail: ['humanoid robots', 'robot batteries', 'machine learning from mistakes'] },
-  { q: 'Why is the ocean so unexplored?', color: '#9d8cff', trail: ['deep sea creatures', 'how submarines survive pressure', 'bioluminescence'] },
-  { q: 'Who decides what is funny?', color: '#e07a6e', trail: ['why we laugh', 'how sarcasm works', 'history of memes'] },
-  { q: 'Why do prices keep rising?', color: '#9d8cff', trail: ['inflation explained', 'supply and demand', 'how central banks work'] },
+  { q: 'Why do humans dream?', color: '#e0c2ff', trail: ['sleep stages', 'lucid dreaming', 'why we forget dreams'] },
+  { q: 'Can a robot feel tired?', color: '#b8dcff', trail: ['humanoid robots', 'robot batteries', 'machine learning from mistakes'] },
+  { q: 'Why is the ocean so unexplored?', color: '#c9b6ff', trail: ['deep sea creatures', 'how submarines survive pressure', 'bioluminescence'] },
+  { q: 'Who decides what is funny?', color: '#ffcbb3', trail: ['why we laugh', 'how sarcasm works', 'history of memes'] },
+  { q: 'Why do prices keep rising?', color: '#c9b6ff', trail: ['inflation explained', 'supply and demand', 'how central banks work'] },
 ]
 const link = (base: string, q: string) => base + encodeURIComponent(q)
 /** A question, then a trail: watch, read, talk it over, explain it back. Links open real searches. */

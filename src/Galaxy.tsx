@@ -3,7 +3,7 @@ import type { Item } from './lib/memory'
 import { useData } from './lib/store'
 import { lookup } from './lib/bank'
 
-const COLOR: Record<string, string> = { review: '#e07a6e', new: '#4fb3d9', used: '#9d8cff', kept: '#9d8cff', forgot: '#d35d6e' }
+const COLOR: Record<string, string> = { review: '#ffcbb3', new: '#b8dcff', used: '#c9b6ff', kept: '#c9b6ff', forgot: '#ffb3bd' }
 export const NAMES: Record<string, string> = { new: 'New or recognized', review: 'Needs review', used: 'You produced it', kept: 'Retained', forgot: 'Slipped away' }
 export function orbit(i: Item, now = Date.now()) {
   if (i.recallFail > i.recallOk) return 'forgot'
@@ -31,7 +31,7 @@ export default function Galaxy() {
         const x = Math.cos(th + v.a) * rad, z = Math.sin(th + v.a) * rad, k = 300 / (300 + z)
         return { i, x: W / 2 + x * k, y: H / 2 + (y + z * 0.32) * k, k }
       }).sort((a, b) => a.k - b.k)
-      g.strokeStyle = '#b07ce855'; for (const rad of [60, 105, 145]) { g.beginPath(); g.ellipse(W / 2, H / 2, rad, rad * 0.34, 0, 0, 7); g.stroke() }
+      g.strokeStyle = '#e0c2ff55'; for (const rad of [60, 105, 145]) { g.beginPath(); g.ellipse(W / 2, H / 2, rad, rad * 0.34, 0, 0, 7); g.stroke() }
       for (const p of pts) {
         const s = orbit(p.i), size = (4 + Math.min(p.i.exposures, 8) * 0.6) * p.k
         g.fillStyle = COLOR[s]; g.shadowColor = COLOR[s]; g.shadowBlur = 12; g.beginPath()

@@ -33,3 +33,6 @@ Soft pastels, hairline borders, soft shadows, three slow colour glows instead of
 
 ## v1.2 — refined jewel theme
 Replaced cartoon faces, stickers, planets and pastel/gold accents with monogram seals, a serif display face, editorial lists and jewel-tone light (violet, ruby, teal, emerald). No gold. The illustrated avatar remains only on the profile screen. Older sections describing the cartoon world are superseded.
+
+## v1.3 — liquid silk pastels
+Moving iridescent light, frosted glass, pearl monograms, animated gradient Chaos Button. Replaces v1.2 jewel tones.
