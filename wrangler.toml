@@ -1,0 +1,21 @@
+name = "unfiltered"
+main = "worker/index.ts"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "unfiltered"
+database_id = "REPLACE_WITH_YOUR_D1_ID"
+migrations_dir = "migrations"
+
+# Secrets (never commit): wrangler secret put APP_CODE
+# Optional pronunciation scoring: AZURE_SPEECH_KEY, AZURE_SPEECH_REGION

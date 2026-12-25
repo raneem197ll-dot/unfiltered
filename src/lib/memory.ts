@@ -1,0 +1,60 @@
+export const STATES = ['Exposed','Recognized','Understood','Recalled','Used','Transferred','Automated','Retained'] as const
+export type State = (typeof STATES)[number]
+export type Evidence = 'exposure'|'recognition'|'comprehension'|'repeat'|'recall'|'prompted'|'spontaneous'|'fail'
+export interface Item {
+  id: string; text: string; meaning: string; example: string
+  state: State; exposures: number; recallOk: number; recallFail: number; prompted: number; spontaneous: number
+  contexts: string[]; spontaneousDays: string[]
+  firstSeen: number; lastSeen: number; lastRecallOk: number; lastTransfer: number
+  interval: number; ease: number; due: number
+}
+export const DAY = 86_400_000
+export const DELAY = 60 * 60 * 1000 // recall sooner than this after seeing it is not evidence of memory
+
+export const newItem = (text: string, meaning: string, example: string, now = Date.now()): Item => ({
+  id: normalize(text), text, meaning, example, state: 'Exposed', exposures: 0, recallOk: 0, recallFail: 0, prompted: 0, spontaneous: 0,
+  contexts: [], spontaneousDays: [], firstSeen: now, lastSeen: 0, lastRecallOk: 0, lastTransfer: 0, interval: 0, ease: 2.2, due: now,
+})
+export const normalize = (s: string) => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim()
+export const containsChunk = (utterance: string, chunk: string) => ` ${normalize(utterance)} `.includes(` ${normalize(chunk)} `)
+
+const atLeast = (cur: State, next: State): State => (STATES.indexOf(next) > STATES.indexOf(cur) ? next : cur)
+
+export function record(item: Item, ev: Evidence, context: string, now = Date.now()): Item {
+  const it: Item = { ...item, contexts: [...item.contexts], spontaneousDays: [...item.spontaneousDays] }
+  const delayed = it.lastSeen > 0 && now - it.lastSeen >= DELAY
+  const gap = it.lastRecallOk ? now - it.lastRecallOk : 0
+  const newContext = !it.contexts.includes(context)
+  if (newContext) it.contexts.push(context)
+  const schedule = (factor: number) => { it.interval = it.interval ? it.interval * factor : 1; it.due = now + it.interval * DAY }
+  switch (ev) {
+    case 'exposure': it.exposures++; break
+    case 'recognition': it.state = atLeast(it.state, 'Recognized'); break
+    case 'comprehension': it.state = atLeast(it.state, 'Understood'); break
+    case 'repeat': break // echoing right after hearing proves nothing about memory
+    case 'recall':
+      it.recallOk++
+      if (delayed) {
+        it.state = atLeast(it.state, 'Recalled')
+        if (gap >= 14 * DAY) it.state = atLeast(it.state, 'Retained')
+        it.lastRecallOk = now; it.ease = Math.min(2.8, it.ease + 0.1); schedule(it.ease)
+      }
+      break
+    case 'prompted': it.prompted++; it.state = atLeast(it.state, 'Used'); break
+    case 'spontaneous': {
+      it.spontaneous++
+      const day = new Date(now).toISOString().slice(0, 10)
+      if (!it.spontaneousDays.includes(day)) it.spontaneousDays.push(day)
+      it.state = atLeast(it.state, it.contexts.length > 1 ? 'Transferred' : 'Used')
+      if (it.contexts.length > 1) it.lastTransfer = now
+      if (it.spontaneousDays.length >= 3 && it.contexts.length >= 2) it.state = atLeast(it.state, 'Automated')
+      schedule(it.ease)
+      break
+    }
+    case 'fail':
+      it.recallFail++; it.ease = Math.max(1.3, it.ease - 0.2); it.interval = 0; it.due = now + DAY / 6; break
+  }
+  it.lastSeen = now
+  return it
+}
+export const dueItems = (items: Item[], now = Date.now()) => items.filter(i => i.due <= now).sort((a, b) => a.due - b.due)

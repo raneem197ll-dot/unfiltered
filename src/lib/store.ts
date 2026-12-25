@@ -1,0 +1,57 @@
+import { useSyncExternalStore } from 'react'
+import { newItem, record, containsChunk, type Item, type Evidence } from './memory'
+import { CHUNKS } from './content'
+
+export interface Msg { role: 'user'|'assistant'; content: string }
+export interface ReadingLog { at: number; passage: string; wpm?: number; matched?: number; total?: number; correct?: number; asked?: number }
+export interface Data {
+  items: Record<string, Item>; readings: ReadingLog[]; chats: Record<string, Msg[]>
+  events: { at: number; ev: Evidence; id: string; ctx: string }[]
+  consent: { mic?: number }; muted: boolean; keepAudio: boolean; seenIntro: boolean
+}
+export const empty = (): Data => ({ items: {}, readings: [], chats: {}, events: [], consent: {}, muted: false, keepAudio: false, seenIntro: false })
+
+let data = empty(), ready = false, db: IDBDatabase | null = null, broken = false
+const subs = new Set<() => void>()
+const emit = () => subs.forEach(f => f())
+const tx = <T,>(store: string, mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<T>) =>
+  new Promise<T>((ok, no) => { if (!db) return no(new Error('nodb')); const t = db.transaction(store, mode); const r = run(t.objectStore(store)); t.oncomplete = () => ok(r.result); t.onerror = () => no(t.error) })
+
+export async function load() {
+  try {
+    db = await new Promise((ok, no) => {
+      const r = indexedDB.open('unfiltered', 1)
+      r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('audio') }
+      r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error)
+    })
+    data = { ...empty(), ...((await tx('kv', 'readonly', s => s.get('data'))) as Data | undefined) }
+  } catch { broken = true }
+  ready = true; emit()
+}
+export function update(fn: (d: Data) => Partial<Data>) {
+  data = { ...data, ...fn(data) }; emit()
+  tx('kv', 'readwrite', s => s.put(data, 'data')).catch(() => { broken = true; emit() })
+}
+const sub = (f: () => void) => { subs.add(f); return () => subs.delete(f) }
+export const useData = () => useSyncExternalStore(sub, () => data)
+export const useReady = () => useSyncExternalStore(sub, () => ready)
+export const useBroken = () => useSyncExternalStore(sub, () => broken)
+export const getData = () => data
+
+export function evidence(chunkText: string, ev: Evidence, ctx: string) {
+  update(d => {
+    const c = CHUNKS.find(c => c.text === chunkText)
+    const base = newItem(chunkText, c?.meaning ?? '', c?.example ?? '')
+    const item = record(d.items[base.id] ?? base, ev, ctx)
+    return { items: { ...d.items, [item.id]: item }, events: [...d.events, { at: Date.now(), ev, id: item.id, ctx }].slice(-1500) }
+  })
+}
+/** Credit known chunks found in free text. If the other side just said it, it was prompted. */
+export function detectUsage(text: string, ctx: string, justHeard = '') {
+  for (const i of Object.values(data.items))
+    if (containsChunk(text, i.text)) evidence(i.text, containsChunk(justHeard, i.text) ? 'prompted' : 'spontaneous', ctx)
+}
+export const saveRecording = (blob: Blob) => tx('audio', 'readwrite', s => s.put(blob, Date.now()))
+export const countRecordings = () => tx('audio', 'readonly', s => s.count())
+export const deleteRecordings = () => tx('audio', 'readwrite', s => s.clear())
+export async function wipe() { await deleteRecordings().catch(() => {}); update(() => empty()) }
