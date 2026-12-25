@@ -2,14 +2,16 @@ import { useSyncExternalStore } from 'react'
 import { newItem, record, containsChunk, type Item, type Evidence } from './memory'
 import { CHUNKS } from './content'
 
-export interface Msg { role: 'user'|'assistant'; content: string }
+export interface Msg { role: 'user'|'assistant'; content: string; by?: string }
+export interface Look { skin: number; style: number; color: number; extra: number; mouth: number; bg: number }
+export interface Me { look: Look; vibes: string[]; about: string }
 export interface ReadingLog { at: number; passage: string; wpm?: number; matched?: number; total?: number; correct?: number; asked?: number }
 export interface Data {
   items: Record<string, Item>; readings: ReadingLog[]; chats: Record<string, Msg[]>
   events: { at: number; ev: Evidence; id: string; ctx: string }[]
-  consent: { mic?: number }; sounds: Record<string, { ok: number; total: number }>; muted: boolean; keepAudio: boolean; seenIntro: boolean
+  consent: { mic?: number }; me: Me; sounds: Record<string, { ok: number; total: number }>; muted: boolean; keepAudio: boolean; seenIntro: boolean
 }
-export const empty = (): Data => ({ items: {}, readings: [], chats: {}, events: [], consent: {}, sounds: {}, muted: false, keepAudio: false, seenIntro: false })
+export const empty = (): Data => ({ items: {}, readings: [], chats: {}, events: [], consent: {}, me: { look: { skin: 1, style: 0, color: 0, extra: 0, mouth: 0, bg: 0 }, vibes: [], about: '' }, sounds: {}, muted: false, keepAudio: false, seenIntro: false })
 
 let data = empty(), ready = false, db: IDBDatabase | null = null, broken = false
 const subs = new Set<() => void>()

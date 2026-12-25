@@ -6,20 +6,11 @@ export interface Env {
   AZURE_SPEECH_KEY?: string
   AZURE_SPEECH_REGION?: string
 }
+import { PERSONAS, RULES, NATURALIZE, about } from '../src/lib/personas'
 const LLM = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 const STT = '@cf/openai/whisper-large-v3-turbo'
 // Our own soft caps, kept under Cloudflare's daily free allocation.
 export const CAPS: Record<string, number> = { chat: 80, naturalize: 30, stt: 150, assess: 60, backup: 100 }
-
-export const PERSONAS: Record<string, string> = {
-  jade: 'You are Jade, "The Menace": playful, sarcastic, loves memes and banter. Natural American casual English, never forced slang. Tease, never insult.',
-  alex: 'You are Alex, a programmer who loves AI and tech. Talk like a real developer: things you are debugging, opinions on tools.',
-  ryan: 'You are Ryan, a debater. Push back with real counterarguments, do not simply agree, make her defend her view. Stay respectful.',
-}
-const RULES = `You are an AI character in an English practice app and must say so if asked; never claim to be human.
-The learner is Raneem (roughly A2+ to B1). Reply in English, 1-3 short sentences, then usually one question.
-Never praise automatically. Do not correct explicitly; if she makes a mistake, naturally reuse the correct form in your reply.
-Do not claim any slang is currently trending.`
 
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } })
 
@@ -100,7 +91,7 @@ export default {
         if (!(await underCap(env, 'chat'))) return json({ error: 'quota' }, 429)
         const out = await env.AI.run(LLM, {
           max_tokens: 220,
-          messages: [{ role: 'system', content: `${persona}\n${RULES}` },
+          messages: [{ role: 'system', content: `${persona}\n${RULES}${about(body.about)}` },
             ...history.map((m: any) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content).slice(0, 800) }))],
         })
         return json({ reply: String(out.response ?? '').trim() })
@@ -111,7 +102,7 @@ export default {
         if (!(await underCap(env, 'naturalize'))) return json({ error: 'quota' }, 429)
         const out = await env.AI.run(LLM, {
           max_tokens: 250,
-          messages: [{ role: 'system', content: 'Rewrite the learner sentence as natural American English, keeping her meaning, tone and personality. Do not treat informal style as an error. If the meaning is unclear, ask a short clarifying question instead. Output only the rewrite (or question) on line 1 and one short plain-English reason on line 2.' }, { role: 'user', content: text }],
+          messages: [{ role: 'system', content: NATURALIZE }, { role: 'user', content: text }],
         })
         const [natural = '', ...note] = String(out.response ?? '').trim().split('\n').filter(Boolean)
         return json({ natural, note: note.join(' ') })

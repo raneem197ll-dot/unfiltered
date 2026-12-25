@@ -10,14 +10,15 @@ import Memory from './screens/Memory'
 import Settings from './screens/Settings'
 import Sounds from './screens/Sounds'
 import Decoder from './screens/Decoder'
+import Me from './screens/Me'
 
-export const COLORS = { home: '#c6ff3d', read: '#4fe3ff', echo: '#a78bfa', talk: '#ff6fb5', memory: '#ffc24b', sounds: '#ff7a6b', decoder: '#c6ff3d', settings: '#c6ff3d' }
+export const COLORS = { home: '#c6ff3d', read: '#4fe3ff', echo: '#a78bfa', talk: '#ff6fb5', memory: '#ffc24b', sounds: '#ff7a6b', decoder: '#c6ff3d', me: '#ff6fb5', settings: '#c6ff3d' }
 // if the 3D chunk can't load (offline), skip straight into the app
 const Skip = ({ done }: { done: () => void }) => { useEffect(done, [done]); return null }
 const Intro = lazy<ComponentType<{ done: () => void }>>(() => import('./Intro').catch(() => ({ default: Skip })))
 
 const TABS = [['home', 'Home', House], ['read', 'Read', BookOpen], ['echo', 'Echo', Repeat], ['talk', 'Talk', MessageCircle], ['memory', 'Memory', Brain]] as const
-type Tab = (typeof TABS)[number][0] | 'settings' | 'sounds' | 'decoder'
+type Tab = (typeof TABS)[number][0] | 'settings' | 'sounds' | 'decoder' | 'me'
 export type Go = (t: Tab, arg?: string) => void
 
 export default function App() {
@@ -40,7 +41,8 @@ export default function App() {
         {tab === 'home' && <Home go={go} />}
         {tab === 'read' && <Read key={arg} start={arg} />}
         {tab === 'echo' && <Echo />}
-        {tab === 'talk' && <Talk />}
+        {tab === 'talk' && <Talk key={arg} start={arg} />}
+        {tab === 'me' && <Me />}
         {tab === 'memory' && <Memory />}
         {tab === 'settings' && <Settings />}
         {tab === 'sounds' && <Sounds />}

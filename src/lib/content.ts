@@ -76,4 +76,7 @@ export const CHARACTERS = [
   { id: 'jade', name: 'Jade', tag: 'The Menace' },
   { id: 'alex', name: 'Alex', tag: 'The Tech Nerd' },
   { id: 'ryan', name: 'Ryan', tag: 'The Debater' },
+  { id: 'sam', name: 'Sam', tag: 'The Curious One' },
+  { id: 'morgan', name: 'Morgan', tag: 'The Accountant' },
+  { id: 'casey', name: 'Casey', tag: 'The Social One' },
 ]
