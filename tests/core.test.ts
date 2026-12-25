@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { newItem, record, containsChunk, DAY } from '../src/lib/memory'
+import { streak, weekly } from '../src/lib/stats'
 import { compare } from '../src/lib/align'
 import { encodeWav } from '../src/lib/audio'
 import worker, { type Env } from '../worker/index'
@@ -73,5 +74,17 @@ describe('review ladder', () => {
     let i = record(newItem('wake up', 'x', '', t0), 'exposure', 'a', t0)
     const got = [1, 3, 8, 15].map(d => (i = record(i, 'recall', 'review', t0 + d * DAY)).interval)
     expect(got).toEqual([1, 3, 5, 7])
+  })
+})
+describe('stats', () => {
+  const at = (n: number) => ({ at: t0 + n * DAY, skill: 'x', ok: 1, total: 1 })
+  it('keeps a streak across one rest day but not two', () => {
+    expect(streak({ log: [at(0), at(2), at(3)], events: [] }, t0 + 3 * DAY)).toBe(3)
+    expect(streak({ log: [at(0), at(3)], events: [] }, t0 + 3 * DAY)).toBe(1)
+  })
+  it('names a weakness only after three attempts', () => {
+    const log = [{ at: t0, skill: 'Passive', ok: 0, total: 2 }]
+    expect(weekly({ log, events: [], mistakes: [] }, t0).weakest).toBeUndefined()
+    expect(weekly({ log: [...log, ...log], events: [], mistakes: [] }, t0).weakest).toBe('Passive')
   })
 })

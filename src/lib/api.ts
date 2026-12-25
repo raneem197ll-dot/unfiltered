@@ -1,5 +1,5 @@
 import { PERSONAS, RULES, NATURALIZE, about, targets } from './personas'
-import type { Msg } from './store'
+import { update, type Msg } from './store'
 const KEY = 'unfiltered-code'
 export const getCode = () => { try { return localStorage.getItem(KEY) ?? '' } catch { return '' } }
 export const setCode = (c: string) => { try { localStorage.setItem(KEY, c) } catch { /* private mode */ } }
@@ -48,6 +48,15 @@ export const api = {
       return parse(reply)
     }
     return parse(await ask([{ role: 'user', content: explainPrompt(phrase, context) }]))
+  },
+  gen: async (prompt: string): Promise<string> => {
+    update(d => ({ ai: d.ai + 1 }))
+    return host() ? ask([{ role: 'user', content: prompt }]) : (await post<{ reply: string }>('gen', { prompt })).reply
+  },
+  json: async <T,>(prompt: string): Promise<T> => {
+    const raw = await api.gen(`${prompt}\nReply with JSON only, no other text.`)
+    try { return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)) as T }
+    catch { throw new ApiError('The AI answered in the wrong shape. Try again.') }
   },
   naturalize: async (text: string): Promise<{ natural: string; note: string }> => {
     if (!host()) return post('naturalize', { text })

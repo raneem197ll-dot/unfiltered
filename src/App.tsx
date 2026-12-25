@@ -13,14 +13,18 @@ import Decoder from './screens/Decoder'
 import Me from './screens/Me'
 import Explore from './screens/Explore'
 import Evolution from './screens/Evolution'
+import Listen from './screens/Listen'
+import Gym from './screens/Gym'
+import Write from './screens/Write'
+import Discover from './screens/Discover'
 
-export const COLORS = { home: '#c6ff3d', read: '#4fe3ff', echo: '#a78bfa', talk: '#ff6fb5', memory: '#ffc24b', sounds: '#ff7a6b', decoder: '#c6ff3d', me: '#ff6fb5', settings: '#c6ff3d', explore: '#4fe3ff', evolution: '#c6ff3d' }
+export const COLORS = { home: '#c6ff3d', read: '#4fe3ff', echo: '#a78bfa', talk: '#ff6fb5', memory: '#ffc24b', sounds: '#ff7a6b', decoder: '#c6ff3d', me: '#ff6fb5', settings: '#c6ff3d', explore: '#4fe3ff', evolution: '#c6ff3d', listen: '#ff6fb5', gym: '#ff7a6b', write: '#ffc24b', discover: '#a78bfa' }
 // if the 3D chunk can't load (offline), skip straight into the app
 const Skip = ({ done }: { done: () => void }) => { useEffect(done, [done]); return null }
 const Intro = lazy<ComponentType<{ done: () => void }>>(() => import('./Intro').catch(() => ({ default: Skip })))
 
 const TABS = [['home', 'Home', House], ['talk', 'Social', MessageCircle], ['explore', 'Explore', Compass], ['memory', 'Memory', Brain], ['evolution', 'Evolution', ChartNoAxesCombined]] as const
-type Tab = (typeof TABS)[number][0] | 'settings' | 'sounds' | 'decoder' | 'me' | 'read' | 'echo'
+type Tab = (typeof TABS)[number][0] | 'settings' | 'sounds' | 'decoder' | 'me' | 'read' | 'echo' | 'listen' | 'gym' | 'write' | 'discover'
 export type Go = (t: Tab, arg?: string) => void
 
 export default function App() {
@@ -47,6 +51,10 @@ export default function App() {
         {tab === 'me' && <Me />}
         {tab === 'explore' && <Explore go={go} />}
         {tab === 'evolution' && <Evolution />}
+        {tab === 'listen' && <Listen go={go} />}
+        {tab === 'gym' && <Gym key={arg} start={arg} />}
+        {tab === 'write' && <Write />}
+        {tab === 'discover' && <Discover />}
         {tab === 'memory' && <Memory />}
         {tab === 'settings' && <Settings />}
         {tab === 'sounds' && <Sounds />}

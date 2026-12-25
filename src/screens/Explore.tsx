@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
-import { BookOpen, Repeat, Ear, Puzzle } from 'lucide-react'
+import { BookOpen, Repeat, Ear, Puzzle, Headphones, PenLine, Dumbbell, Compass } from 'lucide-react'
 import { COLORS, type Go } from '../App'
-const TILES = [['read', 'Reading Beast', 'Out loud or silently', BookOpen], ['echo', 'Echo', 'Say it until it’s yours', Repeat], ['sounds', 'Sound Lab', 'Ship or sheep?', Ear], ['decoder', 'Decoder', 'Crack long words', Puzzle]] as const
+const TILES = [['listen', 'On Air', 'Episodes and listening', Headphones], ['write', 'Write to Speak', 'Write it, then say it', PenLine], ['gym', 'Gym', 'Grammar, debate, exam, money', Dumbbell], ['discover', 'Rabbit Hole', 'YouTube, music, Reddit', Compass], ['read', 'Reading Beast', 'Out loud or silently', BookOpen], ['echo', 'Echo', 'Say it until it’s yours', Repeat], ['sounds', 'Sound Lab', 'Ship or sheep?', Ear], ['decoder', 'Decoder', 'Crack long words', Puzzle]] as const
 export default function Explore({ go }: { go: Go }) {
   return (
     <div className="space-y-3">

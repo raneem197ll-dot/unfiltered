@@ -25,6 +25,7 @@ export default function Read({ start }: { start?: string }) {
 
 function Reader({ p, back }: { p: Passage; back: () => void }) {
   const [split, setSplit] = useState(false)
+  const [began, setBegan] = useState(0), [pace, setPace] = useState(0)
   const [report, setReport] = useState<Report | null>(null)
   const [take, setTake] = useState<Take | null>(null)
   const [score, setScore] = useState<Awaited<ReturnType<typeof api.assess>> | null>(null)
@@ -69,6 +70,13 @@ function Reader({ p, back }: { p: Passage; back: () => void }) {
         <button className="btn" onClick={() => setSplit(!split)} aria-pressed={split}><Split size={16} /> {split ? 'Full text' : 'Break into chunks'}</button>
         {canSpeak() && <button className="btn" onClick={() => speak(p.text, 0.9)}><Volume2 size={16} /> Hear it</button>}
       </div>
+      <button className="btn w-full" onClick={() => {
+        if (!began) { setBegan(Date.now()); setPace(0); return }
+        const secs = (Date.now() - began) / 1000, silent = Math.round(p.text.split(/\s+/).length / secs * 60); setBegan(0)
+        if (silent > 600) return setPace(-1)
+        setPace(silent); update(d => ({ readings: [...d.readings, { at: Date.now(), passage: p.id, silent }] }))
+      }}>{began ? 'Finished reading' : 'Time my silent reading'}</button>
+      {pace !== 0 && <p className="card text-sm">{pace < 0 ? 'That was too quick to count as reading.' : `${pace} words per minute. Answer the questions to check you understood.`}</p>}
       <Recorder onTake={onTake} label="Read aloud" />
       {take && <audio controls src={take.url} className="w-full" />}
       {take?.problem && <p role="alert" className="card text-sm">{take.problem} Your recording is above, so you can compare it by ear.</p>}

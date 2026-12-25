@@ -10,7 +10,7 @@ import { PERSONAS, RULES, NATURALIZE, about, targets } from '../src/lib/personas
 const LLM = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 const STT = '@cf/openai/whisper-large-v3-turbo'
 // Our own soft caps, kept under Cloudflare's daily free allocation.
-export const CAPS: Record<string, number> = { chat: 80, naturalize: 30, stt: 150, assess: 60, backup: 100 }
+export const CAPS: Record<string, number> = { chat: 80, gen: 40, naturalize: 30, stt: 150, assess: 60, backup: 100 }
 
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } })
 
@@ -95,6 +95,13 @@ export default {
             ...history.map((m: any) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content).slice(0, 800) }))],
         })
         return json({ reply: String(out.response ?? '').trim() })
+      }
+      if (route === 'gen') {
+        const prompt = String(body.prompt ?? '').slice(0, 6000)
+        if (!prompt) return json({ error: 'bad_request' }, 400)
+        if (!(await underCap(env, 'gen'))) return json({ error: 'quota' }, 429)
+        const out = await env.AI.run(LLM, { max_tokens: 900, messages: [{ role: 'user', content: prompt }] })
+        return json({ reply: typeof out.response === 'string' ? out.response : JSON.stringify(out.response ?? '') })
       }
       if (route === 'naturalize') {
         const text = String(body.text ?? '').slice(0, 600)

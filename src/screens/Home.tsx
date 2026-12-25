@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { PhoneIncoming, Phone, PhoneOff, BookOpen, Ear, MessageCircle, Brain, Volume2 } from 'lucide-react'
-import { useData } from '../lib/store'
+import { streak } from '../lib/stats'
+import { useData, update } from '../lib/store'
 import { dueItems, normalize } from '../lib/memory'
 import { PASSAGES } from '../lib/content'
 import { today } from '../lib/curriculum'
@@ -24,13 +25,15 @@ export default function Home({ go }: { go: Go }) {
     ['talk', 'Catch up with Jade', t.plan.title, 25, MessageCircle, 'jade'],
     ['memory', 'Memory Refresh', due ? `${due} ready for recall` : 'Nothing due yet', 10, Brain, undefined],
   ] as const
+  const scale = d.minutes / 75, run = streak(d)
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3 pt-3">
         <div><span className="label">Your personal world</span><h1 className="mt-1 text-4xl font-black tracking-tight">{hour < 12 ? 'Morning' : hour < 18 ? 'Hey' : 'Evening'}, Reem.</h1></div>
         <button aria-label="Edit your avatar" onClick={() => go('me')} className="rounded-full bg-gradient-to-br from-lime via-cyan to-pink p-0.5"><Avatar look={d.me.look} size={56} label="" /></button>
       </div>
-      <p className="text-mute">A little chaos. A little learning.</p>
+      <p className="text-mute">A little chaos. A little learning.{run > 0 && <b className="text-amber"> · {run} day streak</b>}</p>
+      <div className="flex gap-2 overflow-x-auto">{[15, 30, 60, 120].map(m => <button key={m} aria-pressed={d.minutes === m} className={`btn shrink-0 !min-h-9 !px-3 text-xs ${d.minutes === m ? 'btn-lime' : ''}`} onClick={() => update(() => ({ minutes: m }))}>{m} min day</button>)}</div>
       <button className="card flex w-full items-center gap-3 text-left" onClick={() => setCalling(true)}>
         <Avatar look={CAST.jade} size={52} label="" /><span className="flex-1"><b className="block">Jade is calling…</b><span className="text-sm text-mute">Girl, I have a story for you.</span></span><PhoneIncoming className="text-lime" />
       </button>
@@ -41,7 +44,7 @@ export default function Home({ go }: { go: Go }) {
         {rows.map(([id, name, sub, min, Icon, arg]) => (
           <button key={id} onClick={() => go(id, arg)} className="flex w-full items-center gap-3 py-2.5 text-left">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ink" style={{ color: COLORS[id] }}><Icon size={22} /></span>
-            <span className="flex-1"><b className="block">{name}</b><span className="text-xs text-mute">{sub}</span></span><span className="shrink-0 text-xs text-mute">{min} min</span>
+            <span className="flex-1"><b className="block">{name}</b><span className="text-xs text-mute">{sub}</span></span><span className="shrink-0 text-xs text-mute">{Math.max(3, Math.round(min * scale))} min</span>
           </button>))}
       </section>
       <section className="card">

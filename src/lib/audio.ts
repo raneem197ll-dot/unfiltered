@@ -39,3 +39,17 @@ export async function toWav(blob: Blob): Promise<Blob> {
     return encodeWav((await off.startRendering()).getChannelData(0))
   } finally { void ac.close() }
 }
+
+/** Plays a script line by line, one voice and pitch per speaker. */
+export function speakLines(lines: { who: string; text: string }[], rate = 1) {
+  if (!canSpeak()) return
+  speechSynthesis.cancel()
+  const voices = speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'))
+  const who = [...new Set(lines.map(l => l.who))]
+  for (const l of lines) {
+    const i = who.indexOf(l.who), u = new SpeechSynthesisUtterance(l.text)
+    u.lang = 'en-US'; u.rate = rate; u.pitch = [1.15, 0.85, 1][i % 3]; u.voice = voices[i % Math.max(1, voices.length)] ?? null
+    speechSynthesis.speak(u)
+  }
+}
+export const stopSpeaking = () => canSpeak() && speechSynthesis.cancel()

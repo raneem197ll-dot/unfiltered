@@ -5,13 +5,16 @@ import { CHUNKS } from './content'
 export interface Msg { role: 'user'|'assistant'; content: string; by?: string }
 export interface Look { skin: number; style: number; color: number; extra: number; mouth: number; bg: number }
 export interface Me { look: Look; vibes: string[]; about: string }
-export interface ReadingLog { at: number; passage: string; wpm?: number; matched?: number; total?: number; correct?: number; asked?: number }
+export interface Log { at: number; skill: string; ok: number; total: number }
+export interface Mistake { at: number; said: string; better: string; target: string }
+export interface Episode { title: string; lines: { who: string; text: string }[]; questions: { q: string; options: string[]; answer: number }[] }
+export interface ReadingLog { at: number; passage: string; wpm?: number; silent?: number; matched?: number; total?: number; correct?: number; asked?: number }
 export interface Data {
   items: Record<string, Item>; readings: ReadingLog[]; chats: Record<string, Msg[]>
   events: { at: number; ev: Evidence; id: string; ctx: string }[]
-  start: number; consent: { mic?: number }; me: Me; sounds: Record<string, { ok: number; total: number }>; muted: boolean; keepAudio: boolean; seenIntro: boolean
+  start: number; log: Log[]; mistakes: Mistake[]; ai: number; taste: Record<string, number>; songs: string[]; material: string; episode: Episode | null; minutes: number; consent: { mic?: number }; me: Me; sounds: Record<string, { ok: number; total: number }>; muted: boolean; keepAudio: boolean; seenIntro: boolean
 }
-export const empty = (): Data => ({ start: 0, items: {}, readings: [], chats: {}, events: [], consent: {}, me: { look: { skin: 1, style: 0, color: 0, extra: 0, mouth: 0, bg: 0 }, vibes: [], about: '' }, sounds: {}, muted: false, keepAudio: false, seenIntro: false })
+export const empty = (): Data => ({ start: 0, log: [], mistakes: [], ai: 0, taste: {}, songs: [], material: '', episode: null, minutes: 60, items: {}, readings: [], chats: {}, events: [], consent: {}, me: { look: { skin: 1, style: 0, color: 0, extra: 0, mouth: 0, bg: 0 }, vibes: [], about: '' }, sounds: {}, muted: false, keepAudio: false, seenIntro: false })
 
 let data = empty(), ready = false, db: IDBDatabase | null = null, broken = false
 const subs = new Set<() => void>()
@@ -59,3 +62,11 @@ export const saveRecording = (blob: Blob) => tx('audio', 'readwrite', s => s.put
 export const countRecordings = () => tx('audio', 'readonly', s => s.count())
 export const deleteRecordings = () => tx('audio', 'readwrite', s => s.clear())
 export async function wipe() { await deleteRecordings().catch(() => {}); update(() => empty()) }
+
+export const addLog = (skill: string, ok: number, total: number) => update(d => ({ log: [...d.log, { at: Date.now(), skill, ok, total }].slice(-600) }))
+export const addMistakes = (m: Omit<Mistake, 'at'>[]) => update(d => ({ mistakes: [...d.mistakes, ...m.map(x => ({ ...x, at: Date.now() }))].slice(-80) }))
+export const saveRef = (blob: Blob) => tx('audio', 'readwrite', s => s.put(blob, `ref-${Date.now()}`))
+export async function listRefs() {
+  const keys = (await tx('audio', 'readonly', s => s.getAllKeys())).map(String).filter(k => k.startsWith('ref-')).sort()
+  return Promise.all(keys.map(async k => ({ at: Number(k.slice(4)), blob: (await tx('audio', 'readonly', s => s.get(k))) as Blob })))
+}
