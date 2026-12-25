@@ -2,11 +2,11 @@ import { useEffect } from 'react'
 
 // three jewel lights per place
 export const WORLDS: Record<string, [string, string, string]> = {
-  home: ['#8f6bff', '#ff74b4', '#48b8ff'], talk: ['#ff6fae', '#9a6bff', '#ff9a6b'], explore: ['#2fd0e6', '#6f86ff', '#48e0ae'],
-  memory: ['#6f86ff', '#c06bff', '#ff74b4'], evolution: ['#3fdca8', '#48b8ff', '#9a6bff'], read: ['#ff946b', '#ff6fae', '#b06bff'],
+  home: ['#a899e6', '#eba6c6', '#93c3e8'], talk: ['#eda4c2', '#ab9ae4', '#efb9a0'], explore: ['#90cdd8', '#9dabe6', '#9bd6bf'],
+  memory: ['#9dabe6', '#c3a2e4', '#eba6c6'], evolution: ['#99d3bd', '#93c3e8', '#ab9ae4'], read: ['#efb6a0', '#eda4c2', '#bda0e2'],
 }
 export const MOOD_WORLDS: Record<string, [string, string, string]> = {
-  talk: WORLDS.talk, bored: WORLDS.memory, locked: WORLDS.explore, funny: WORLDS.read, weird: WORLDS.evolution, tired: ['#5566d6', '#8a63c9', '#3f8fc4'], surprise: ['#ff74b4', '#ffb65c', '#2fd0e6'],
+  talk: WORLDS.talk, bored: WORLDS.memory, locked: WORLDS.explore, funny: WORLDS.read, weird: WORLDS.evolution, tired: ['#8a93c4', '#a393c0', '#86aec6'], surprise: ['#eba6c6', '#eecca0', '#90cdd8'],
 }
 export const daypart = (h = new Date().getHours()) => h >= 5 && h < 12 ? 'morning' : h < 18 && h >= 12 ? 'day' : 'night'
 export default function World({ colors: [one, two, three] }: { name?: string; colors: [string, string, string] }) {

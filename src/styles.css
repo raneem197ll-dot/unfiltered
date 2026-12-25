@@ -58,11 +58,11 @@ h1,h2,h3,.display { font-weight:500 !important; letter-spacing:0; }
 .display, h1, h2, h3, svg text { font-variant-numeric: lining-nums; }
 
 /* liquid silk light */
-.silk { position:absolute; width:120vmax; height:70vmax; border-radius:46% 54% 60% 40% / 55% 45% 55% 45%; filter:blur(56px) saturate(1.5); transition:background 1.4s ease; will-change:transform; }
-.silk-a { top:-36vmax; left:-48vmax; opacity:.62; animation:silk-a 16s ease-in-out infinite alternate; }
-.silk-b { top:26%; right:-80vmax; opacity:.46; animation:silk-b 21s ease-in-out infinite alternate; }
-.silk-c { bottom:-50vmax; left:-40vmax; opacity:.44; animation:silk-c 26s ease-in-out infinite alternate; }
-.veil { position:absolute; inset:0; background:linear-gradient(180deg, rgb(11 10 18 / 0), rgb(11 10 18 / .28) 60%, rgb(11 10 18 / .5)); }
+.silk { position:absolute; width:120vmax; height:70vmax; border-radius:46% 54% 60% 40% / 55% 45% 55% 45%; filter:blur(68px) saturate(1.05); transition:background 1.4s ease; will-change:transform; }
+.silk-a { top:-36vmax; left:-48vmax; opacity:.46; animation:silk-a 16s ease-in-out infinite alternate; }
+.silk-b { top:26%; right:-80vmax; opacity:.32; animation:silk-b 21s ease-in-out infinite alternate; }
+.silk-c { bottom:-50vmax; left:-40vmax; opacity:.3; animation:silk-c 26s ease-in-out infinite alternate; }
+.veil { position:absolute; inset:0; background:linear-gradient(180deg, rgb(11 10 18 / 0), rgb(11 10 18 / .3) 60%, rgb(11 10 18 / .5)); }
 @keyframes silk-a { to { transform:translate3d(34vw, 16vh, 0) rotate(70deg) scale(1.15) } }
 @keyframes silk-b { to { transform:translate3d(-42vw, -18vh, 0) rotate(-80deg) scale(.9) } }
 @keyframes silk-c { to { transform:translate3d(30vw, -22vh, 0) rotate(60deg) scale(1.2) } }
