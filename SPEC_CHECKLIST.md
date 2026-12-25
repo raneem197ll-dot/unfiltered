@@ -60,3 +60,15 @@ Nothing has been tested on a real iPhone or deployed yet.
 | 10 | After week 16 | Done | Phase 2 built from unused and forgotten words; no new vocabulary is invented |
 | 11 | Vocabulary bank | Done | 640 slots, 636 unique, meaning and register for all. AI-reviewed, not teacher-reviewed |
 | 12 | Learn from outside | Partial | From what she types, says or submits. External accounts are not watched |
+
+## Re-check of the earlier prompts (v0.9)
+Added: 7-step diagnostic week, pause optional helpers, "explain another way", slower audio, "repeat it to me", fewer new words when she keeps getting lost.
+
+Still not built:
+- Live interruptible voice calls (turn based only)
+- Acoustic pronunciation score (needs a paid or keyed service; not enabled)
+- Event queue with retries, token budgets and execution logs (daily caps only)
+- Six or ten separate AI agents (rules in code plus prompts)
+- Reading YouTube, Reddit or music inside the app (links and self-report only)
+- Controlled accents for listening
+- Teacher review of the curriculum meanings

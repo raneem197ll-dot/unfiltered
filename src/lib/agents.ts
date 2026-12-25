@@ -1,5 +1,6 @@
 import type { Data } from './store'
 import { weekly } from './stats'
+export const OPTIONAL = ['Memory', 'Correction', 'Curriculum', 'Reading', 'Examiner', 'Auditor']
 export interface Note { agent: string; decision: string; evidence: string }
 const WEEK = 7 * 86_400_000
 /** Rule-based "team": each one reads the same learning record and reports only what it can show. */
@@ -30,5 +31,7 @@ export function team(d: Data, now = Date.now()): { notes: Note[]; boost: 'read' 
   if (lab.length >= 3 && outside.length >= 3 && labRate >= 0.7 && outside.reduce((n, o) => n + o.got, 0) / outside.length < 2) add('Examiner', 'Transfer gap: practise with real speakers', 'You follow the AI episodes better than real videos')
   const boost = due >= 5 ? 'memory' : !read.length ? 'read' : missing.includes('Listening') ? 'sounds' : repeat ? 'talk' : null
   add('Chief', boost ? `Give more time to ${boost === 'sounds' ? 'listening' : boost === 'talk' ? 'conversation' : boost}` : 'Keep today’s plan', wk.weakest ? `Weakest measured: ${wk.weakest}` : 'Not enough scored attempts to rank skills')
-  return { notes, boost }
+  // paused helpers stay quiet; their advice no longer moves the plan
+  const source = boost === 'memory' ? 'Memory' : boost === 'read' ? 'Reading' : boost === 'sounds' ? 'Curriculum' : boost === 'talk' ? 'Correction' : ''
+  return { notes: notes.filter(n => !d.off.includes(n.agent)), boost: d.off.includes(source) ? null : boost }
 }

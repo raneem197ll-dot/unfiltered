@@ -1,6 +1,7 @@
 import { useData } from '../lib/store'
 import { weekly, streak, xp } from '../lib/stats'
-import { team } from '../lib/agents'
+import { team, OPTIONAL } from '../lib/agents'
+import { update } from '../lib/store'
 import { audit } from '../lib/guardian'
 import { VERSION, OBJECTIVES } from '../lib/bank'
 import { baseline, genome, habits, learningDNA, milestones, NEEDED } from '../lib/insights'
@@ -41,6 +42,7 @@ export default function Evolution({ go }: { go: Go }) {
       {silent.length > 0 && <p className="card text-sm">Silent reading: <b>{silent.at(-1)!.silent} WPM</b> (timed by you, latest of {silent.length})</p>}
       <details className="card"><summary className="cursor-pointer font-bold">Your team · what each one decided and why</summary>
         {team(d).notes.map(n => <p key={n.agent + n.decision} className="mt-3 border-l-2 border-accent/50 pl-3 text-sm"><b>{n.agent}:</b> {n.decision}<span className="block text-mute">{n.evidence}</span></p>)}
+        <div className="mt-3 flex flex-wrap gap-2">{OPTIONAL.map(a => <button key={a} aria-pressed={!d.off.includes(a)} className={`btn !min-h-9 !px-3 text-xs ${d.off.includes(a) ? 'opacity-40' : '!border-lime/60'}`} onClick={() => update(x => ({ off: x.off.includes(a) ? x.off.filter(n => n !== a) : [...x.off, a] }))}>{a} {d.off.includes(a) ? 'paused' : 'on'}</button>)}</div>
         <p className="mt-3 text-xs text-mute">These are rules in code reading your record, not separate AI models.</p>
       </details>
       <section className="card">

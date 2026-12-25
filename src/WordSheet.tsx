@@ -10,8 +10,15 @@ export default function WordSheet({ phrase, context, close, ask }: { phrase: str
   const saved = useData().items[normalize(phrase)]
   const [info, setInfo] = useState(saved?.meaning ? { meaning: saved.meaning, example: saved.example } : null)
   const [error, setError] = useState(''), [arabic, setArabic] = useState('')
+  const [step, setStep] = useState(0), [more, setMore] = useState('')
   useEffect(() => { markAsked(phrase) }, []) // eslint-disable-line
   useEffect(() => { if (!info) api.explain(phrase, context).then(setInfo).catch(e => setError(e.message)) }, []) // eslint-disable-line
+  const WAYS = ['with one relatable everyday example', 'again using only very basic words', 'by contrasting it with a similar expression', 'by saying when it is casual, rude or fine to use, and two common word partners']
+  function another() {
+    const way = WAYS[step % WAYS.length]; setStep(step + 1); setMore('…')
+    api.gen(`Explain "${phrase}" (as used here: "${context.slice(0, 200)}") ${way}. Simple American English, no words harder than the phrase itself, two short sentences.`).then(setMore).catch(e => setMore(e.message))
+  }
+  function later() { evidence(phrase, 'exposure', 'saved', { ...info!, due: Date.now() }) }
   return (
     <div className="fixed inset-0 z-50 flex items-end bg-black/60" onClick={close}>
       <div role="dialog" aria-label={phrase} className="sheet mx-auto w-full max-w-xl space-y-3 rounded-t-[2rem] border border-line bg-panel p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]" onClick={e => e.stopPropagation()}>
@@ -19,10 +26,14 @@ export default function WordSheet({ phrase, context, close, ask }: { phrase: str
         {info ? <><p>{info.meaning}</p>{info.example && <p className="text-sm text-mute">“{info.example}”</p>}</>
           : error ? <p role="alert" className="text-sm text-mute">{error}</p>
             : <p className="flex items-center gap-2 text-sm text-mute"><Loader2 size={14} className="animate-spin" /> Looking it up…</p>}
+        {more && <p className="rounded-2xl border border-line p-3 text-sm">{more}</p>}
         {arabic && <p dir="rtl" className="rounded-2xl border border-line p-3 text-sm">{arabic}</p>}
         <div className="flex flex-wrap gap-2">
           <button className="btn" disabled={!!arabic} onClick={() => { setArabic('…'); api.gen(`Explain in short, simple Saudi Arabic what "${phrase}" means here: "${context.slice(0, 200)}". Arabic only, two sentences at most.`).then(setArabic).catch(e => setArabic(e.message)) }}>عربي</button>
           {canSpeak() && <button className="btn" onClick={() => speak(phrase, 0.85)}><Volume2 size={16} /> Hear it</button>}
+          {canSpeak() && <button className="btn" onClick={() => speak(phrase, 0.55)}>Slower</button>}
+          <button className="btn" onClick={another}>Explain another way</button>
+          {info && <button className="btn" onClick={later}>Repeat it to me</button>}
           {ask && <button className="btn" onClick={() => { ask(`Wait, what does “${phrase}” mean?`); close() }}><MessageCircleQuestion size={16} /> Ask them</button>}
           <button className="btn btn-lime" disabled={!info || !!saved?.meaning} onClick={() => evidence(phrase, 'exposure', 'saved', info!)}><Bookmark size={16} /> {saved?.meaning ? 'Saved' : 'Save'}</button>
         </div>

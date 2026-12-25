@@ -6,6 +6,7 @@ import { useData, update } from '../lib/store'
 import { dueItems, normalize } from '../lib/memory'
 import { PASSAGES } from '../lib/content'
 import { current } from '../lib/plan'
+import { diagnostic } from '../lib/diagnostic'
 import { newBudget } from '../lib/discovery'
 import Call from '../Call'
 import Avatar, { CAST } from '../Avatar'
@@ -26,6 +27,7 @@ export default function Home({ go }: { go: Go }) {
     ['talk', 'Catch up with Jade', t.plan.title, 25, MessageCircle, 'jade'],
     ['memory', 'Memory Refresh', due ? `${due} ready for recall` : 'Nothing due yet', 10, Brain, undefined],
   ] as const
+  const check = diagnostic(d), left = check.filter(c => !c.done)
   const scale = d.minutes / 75, boss = team(d), run = streak(d)
   return (
     <div className="space-y-3">
@@ -40,6 +42,10 @@ export default function Home({ go }: { go: Go }) {
       {d.snooze < Date.now() && <button className="card flex w-full items-center gap-3 text-left" onClick={() => setCalling(true)}>
         <Avatar look={CAST.jade} size={52} label="" /><span className="flex-1"><b className="block">Jade is calling…</b><span className="text-sm text-mute">Girl, I have a story for you.</span></span><PhoneIncoming className="text-lime" />
       </button>}
+      {left.length > 0 && <section className="card">
+        <span className="label">Diagnostic week · {check.length - left.length} of {check.length}</span>
+        {check.map(c => <button key={c.name} onClick={() => go(c.go, c.arg)} className="flex w-full items-center gap-3 border-b border-line py-2.5 text-left text-sm last:border-0"><span className={c.done ? 'text-lime' : 'text-mute'}>{c.done ? '●' : '○'}</span><span className={c.done ? 'text-mute line-through' : ''}>{c.name}</span></button>)}
+      </section>}
       <section className="card">
         <span className="label">{t.next ? 'Phase 2' : `Week ${t.week} of 16`} · {t.review ? 'Review day' : `Day ${t.day}`}</span>
         <h2 className="mt-1 text-xl font-black">Taylor’s plan for you</h2>

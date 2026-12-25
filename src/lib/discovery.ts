@@ -40,9 +40,13 @@ export function verifyFound(found: unknown, said: string[], heard: string[], ite
 export const newBudget = (due: number) => (due > 20 ? 2 : due > 10 ? 4 : 8)
 
 /** Roughly 50% curriculum, 25% things she asked about, 15% words seen in her own writing, 10% error fixes. */
-export function allocate(d: Pick<Data, 'items' | 'mistakes' | 'asked'>, curriculum: string[], now = Date.now(), earlier: string[] = []) {
+export function allocate(d: Pick<Data, 'items' | 'mistakes' | 'asked'> & Partial<Pick<Data, 'chats'>>, curriculum: string[], now = Date.now(), earlier: string[] = []) {
   const items = Object.values(d.items)
-  const budget = newBudget(items.filter(i => i.meaning && i.due <= now).length)
+  // many "I'm lost" moments in recent chats means fewer new words for now
+  const recent = Object.values(d.chats ?? {}).flatMap(c => c.slice(-10)).filter(m => m.role === 'user')
+  const lost = recent.filter(m => /what (do you mean|does)|i.?m lost|you lost me|not following|say that again|don.t get/i.test(m.content)).length
+  const due = newBudget(items.filter(i => i.meaning && i.due <= now).length)
+  const budget = lost >= 4 ? Math.min(due, 4) : due
   const weak = (i: Item) => i.spontaneous < 2 && now - i.firstSeen < 30 * DAY
   const personal = items.filter(i => d.asked[i.id] && weak(i)).map(i => i.text)
   const observed = items.filter(i => i.observed && weak(i)).map(i => i.text)

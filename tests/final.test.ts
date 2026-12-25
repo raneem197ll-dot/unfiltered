@@ -117,3 +117,24 @@ describe('missing English and audit', () => {
     expect(new Set([200, 201, 202, 203, 204, 205].map(styleFor)).size).toBe(6)
   })
 })
+
+import { diagnostic } from '../src/lib/diagnostic'
+import { team } from '../src/lib/agents'
+
+describe('older prompt gaps', () => {
+  it('ticks diagnostic steps only from real activity', () => {
+    const d = empty()
+    expect(diagnostic(d).filter(s => s.done)).toHaveLength(0)
+    d.sounds = { x: { ok: 1, total: 2 } }
+    expect(diagnostic(d).filter(s => s.done)).toHaveLength(1)
+  })
+  it('keeps a paused helper quiet', () => {
+    const d = empty(); d.off = ['Curriculum']
+    expect(team(d).notes.some(n => n.agent === 'Curriculum')).toBe(false)
+  })
+  it('eases new words when she keeps getting lost', () => {
+    const d = empty()
+    d.chats = { jade: Array.from({ length: 5 }, () => ({ role: 'user' as const, content: 'wait what do you mean' })) }
+    expect(allocate(d, ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], t0).length).toBeLessThanOrEqual(4)
+  })
+})
