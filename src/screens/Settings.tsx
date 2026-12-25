@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getCode, setCode, api } from '../lib/api'
+import { getCode, setCode, api, sync } from '../lib/api'
 import { enablePush, testPush, disablePush } from '../lib/push'
 import { useData, update, getData, forgetChats, wipe, countRecordings, deleteRecordings, empty } from '../lib/store'
 
@@ -13,7 +13,7 @@ export default function Settings() {
   return (
     <div className="space-y-3">
       <h1 className="py-3 text-3xl font-black">Settings</h1>
-      <form className="card space-y-3" onSubmit={e => { e.preventDefault(); setCode(code.trim()); void run(async () => { const s = await api.status(); return `Connected. Live AI ${s.ai ? 'on' : 'off'}, pronunciation scoring ${s.assess ? 'on' : 'off'}.` }) }}>
+      <form className="card space-y-3" onSubmit={e => { e.preventDefault(); setCode(code.trim()); void run(async () => { const s = await api.status(); return `Connected. Live AI ${s.ai ? 'on' : 'off'}, pronunciation scoring ${s.assess ? 'on' : 'off'}. Free AI used today: ${Math.round((s.neurons ?? 0) / (s.limit || 9500) * 100)}%.` }) }}>
         <label className="label" htmlFor="code">Access code</label>
         <input id="code" type="password" value={code} onChange={e => set(e.target.value)} className="w-full rounded-full border border-line bg-ink px-4 py-3" />
         <button className="btn btn-lime">Save and test</button>
@@ -32,7 +32,7 @@ export default function Settings() {
       <label className={toggle}>Calm graphics (stops background motion)<input type="checkbox" className="size-5 accent-accent" checked={d.calm} onChange={e => update(() => ({ calm: e.target.checked }))} /></label>
       <label className={toggle}>Keep recordings on this device ({count})<input type="checkbox" className="size-5 accent-accent" checked={d.keepAudio} onChange={e => update(() => ({ keepAudio: e.target.checked }))} /></label>
       <div className="card flex flex-wrap gap-2">
-        <button className="btn" onClick={() => void run(async () => { await api.backup(getData()); return 'Backed up.' })}>Back up</button>
+        <button className="btn" onClick={() => void run(async () => { await sync(getData, m => update(() => m)); return 'Synced. Both copies are combined.' })}>Back up and sync</button>
         <button className="btn" onClick={() => confirm('Replace what is on this device with your backup?') && void run(async () => { const { payload } = await api.restore(); if (!payload) return 'No backup yet.'; update(() => ({ ...empty(), ...JSON.parse(payload) })); return 'Restored.' })}>Restore</button>
         <button className="btn" onClick={() => confirm('Delete the cloud backup? This cannot be undone.') && void run(async () => { await api.deleteBackup(); return 'Cloud backup deleted.' })}>Delete cloud backup</button>
         <button className="btn" onClick={download}>Export my data</button>

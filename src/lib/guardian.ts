@@ -16,7 +16,9 @@ export function audit(d: Data, now = Date.now()): Check[] {
   const scored = recent.length, chatted = Object.values(d.chats).flat().filter(m => m.role === 'user').length
   const out: Check[] = []
   const add = (name: string, has: boolean, good: boolean, detail: string, action: string) => out.push({ name, status: !has ? 'none' : good ? 'ok' : 'act', detail, action: has && good ? undefined : action })
-  add('Planned coverage', true, met >= due.length * 0.6, `${met} of ${due.length} planned expressions met`, 'Read a series episode or take a call; they carry the missing ones')
+  const own = due.filter(o => (d.items[normalize(o.text)]?.spontaneous ?? 0) > 0).length
+  add('Planned exposure', true, met >= due.length * 0.6, `${met} of ${due.length} planned expressions seen. Seen is not learned`, 'Read a series episode or take a call; they carry the missing ones')
+  add('Used on your own', met > 0, own >= due.length * 0.3, `${own} of ${due.length} planned expressions produced without help`, 'Use them in a mission or a chat without tapping them first')
   add('Cumulative retention', ret !== null, ret !== null && ret >= 0.7, ret === null ? 'Fewer than 10 recall tries' : `${Math.round(ret * 100)}% recalled`, 'Do the reviews in Memory before new words')
   add('Independent production', events.length > 0, events.some(e => e.ev === 'spontaneous'), `${events.filter(e => e.ev === 'spontaneous').length} unprompted uses this week`, 'Talk without tapping for help first')
   add('Authentic listening', true, d.outside.some(o => o.at >= now - WEEK), `${d.outside.filter(o => o.at >= now - WEEK).length} real videos reported this week`, 'Watch one video in Rabbit Hole and report it')

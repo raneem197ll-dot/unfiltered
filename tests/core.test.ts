@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { fakeDB } from './fakedb'
 import { newItem, record, containsChunk, DAY } from '../src/lib/memory'
 import { streak, weekly } from '../src/lib/stats'
 import { team } from '../src/lib/agents'
@@ -51,11 +52,10 @@ describe('audio', () => {
   })
 })
 describe('worker', () => {
-  let n = 0
   const env = (over: Partial<Env> = {}): Env => ({
     APP_CODE: CODE, ASSETS: { fetch: async () => new Response('app') },
     AI: { run: async () => ({ response: 'hey', text: 'hi' }) },
-    DB: { prepare: () => ({ bind: () => ({ first: async () => ({ count: ++n }) }) }) } as any, ...over,
+    DB: fakeDB() as any, ...over,
   })
   const chat = (e: Env, code = CODE) => worker.fetch(new Request('https://a/api/chat', { method: 'POST', headers: { Authorization: `Bearer ${code}` }, body: JSON.stringify({ character: 'jade', messages: [{ role: 'user', content: 'yo' }] }) }), e)
   it('rejects a wrong or unset code', async () => {
@@ -63,8 +63,10 @@ describe('worker', () => {
     expect((await chat(env({ APP_CODE: undefined }))).status).toBe(401)
   })
   it('replies, then stops at the daily cap', async () => {
-    n = 0; expect(await (await chat(env())).json()).toEqual({ reply: 'hey' })
-    n = 80; expect((await chat(env())).status).toBe(429)
+    const db = fakeDB()
+    expect(await (await chat(env({ DB: db as any }))).json()).toEqual({ reply: 'hey' })
+    db.usage.set(`${new Date().toISOString().slice(0, 10)}|chat`, 80)
+    expect((await chat(env({ DB: db as any }))).status).toBe(429)
   })
   it('spends nothing without a usage counter', async () => expect((await chat(env({ DB: undefined }))).status).toBe(429))
   it('gives no pronunciation score without a provider', async () => {

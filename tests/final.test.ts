@@ -61,15 +61,15 @@ describe('push', () => {
 })
 describe('voice route', () => {
   it('returns audio and counts characters against the cap', async () => {
-    let used = 0
-    const env: Env = { APP_CODE: 'test-code-1234567', ASSETS: { fetch: async () => new Response('') }, AI: { run: async () => new Response('mp3') },
-      DB: { prepare: () => ({ bind: (_d: string, _k: string, n: number) => ({ first: async () => ({ count: (used += n) }) }) }) } as any }
+    const db = fakeDB()
+    const env: Env = { APP_CODE: 'test-code-1234567', ASSETS: { fetch: async () => new Response('') }, AI: { run: async () => new Response('mp3') }, DB: db as any }
     const call = () => worker.fetch(new Request('https://a/api/tts', { method: 'POST', headers: { Authorization: 'Bearer test-code-1234567' }, body: JSON.stringify({ character: 'jade', text: 'a'.repeat(500) }) }), env)
     expect((await call()).headers.get('Content-Type')).toBe('audio/mpeg')
-    used = 4000; expect((await call()).status).toBe(429)
+    db.usage.set(`${new Date().toISOString().slice(0, 10)}|tts`, 4000); expect((await call()).status).toBe(429)
   })
 })
 
+import { fakeDB } from './fakedb'
 import { OBJECTIVES, fingerprint, lookup } from '../src/lib/bank'
 import { GLOSS } from '../src/lib/glossary'
 import { backlog, current } from '../src/lib/plan'

@@ -1,6 +1,6 @@
-import { getCode } from './api'
+import { auth } from './api'
 const post = async (path: string, body?: unknown) => {
-  const res = await fetch(`/api/push/${path}`, { method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined, headers: { Authorization: `Bearer ${getCode()}` } })
+  const res = await fetch(`/api/push/${path}`, { method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined, headers: auth() })
   if (!res.ok) throw new Error(res.status === 401 ? 'Add your access code first.' : 'Notifications aren’t available on this copy.')
   return res.json() as Promise<any>
 }

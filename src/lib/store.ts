@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { lookup, OBJECTIVES } from './bank'
 import { detectGap, type Gap } from './gaps'
 import { grammarIn, containsForm, verifyFound } from './discovery'
-import { newItem, record, normalize, type Item, type Evidence } from './memory'
+import { newItem, record, normalize, migrate, type Item, type Evidence } from './memory'
 import { CHUNKS } from './content'
 
 export interface Msg { role: 'user'|'assistant'; content: string; by?: string }
@@ -18,6 +18,7 @@ export interface ReadingLog { at: number; passage: string; wpm?: number; silent?
 export interface Data {
   gaps: Gap[]; missions: Mission[]; off: string[]; mood: string; chaos: string[]; calm: boolean
   asked: Record<string, number>; grammar: Record<string, Seen>; said: { text: string; heard: string }[]; series: Record<string, Story>; outside: { at: number; got: number }[]; snooze: number
+  deleted?: Record<string, number>; chatsCleared?: number
   items: Record<string, Item>; readings: ReadingLog[]; chats: Record<string, Msg[]>
   events: { at: number; ev: Evidence; id: string; ctx: string }[]
   start: number; log: Log[]; mistakes: Mistake[]; ai: number; taste: Record<string, number>; songs: string[]; material: string; episode: Episode | null; minutes: number; consent: { mic?: number }; me: Me; sounds: Record<string, { ok: number; total: number }>; muted: boolean; keepAudio: boolean; seenIntro: boolean
@@ -38,6 +39,7 @@ export async function load() {
       r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error)
     })
     data = { ...empty(), ...((await tx('kv', 'readonly', s => s.get('data'))) as Data | undefined) }
+    data.items = Object.fromEntries(Object.entries(data.items).map(([k, i]) => [k, migrate(i)]))
   } catch { broken = true }
   ready = true
   if (!data.start) update(() => ({ start: Date.now() }))
@@ -93,8 +95,8 @@ export async function discover(json: (prompt: string) => Promise<{ found?: unkno
   })
   return fresh
 }
-export const forget = (id: string) => update(d => { const items = { ...d.items }; delete items[id]; return { items, events: d.events.filter(e => e.id !== id) } })
-export const forgetChats = () => update(() => ({ chats: {}, said: [], series: {}, mistakes: [], gaps: [], missions: [] }))
+export const forget = (id: string) => update(d => { const items = { ...d.items }; delete items[id]; return { items, events: d.events.filter(e => e.id !== id), deleted: { ...d.deleted, [id]: Date.now() } } })
+export const forgetChats = () => update(() => ({ chatsCleared: Date.now(), chats: {}, said: [], series: {}, mistakes: [], gaps: [], missions: [] }))
 export const saveRecording = (blob: Blob) => tx('audio', 'readwrite', s => s.put(blob, Date.now()))
 export const countRecordings = () => tx('audio', 'readonly', s => s.count())
 export const deleteRecordings = () => tx('audio', 'readwrite', s => s.clear())

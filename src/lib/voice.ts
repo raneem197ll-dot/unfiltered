@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { getCode } from './api'
+import { auth } from './api'
 import { speak, speakLines, stopSpeaking } from './audio'
 // Natural voices come from the server. Without it (preview, offline, daily limit) the device voice reads instead.
 // One shared <audio> element: iOS lets it keep playing once a tap has started it, and it keeps pitch when slowed.
@@ -20,7 +20,7 @@ function track(who: string) {
   }, 250)
 }
 export const useSpeaker = () => useSyncExternalStore(f => { listeners.add(f); return () => void listeners.delete(f) }, () => speaker)
-const natural = () => !!getCode() && !(globalThis as any).claude
+const natural = () => !(globalThis as any).claude
 /** Call inside a tap so iOS lets audio play later. */
 export function unlockAudio() { try { if (player) return; player = new Audio(SILENCE); void player.play().catch(() => {}) } catch { /* device voice still works */ } }
 export function hush() { turn++; clearInterval(watch); setSpeaker(''); player?.pause(); stopSpeaking() }
@@ -29,7 +29,7 @@ async function source(character: string, text: string) {
   const key = `${character}|${text}`
   let url = cache.get(key)
   if (!url) {
-    const res = await fetch('/api/tts', { method: 'POST', headers: { Authorization: `Bearer ${getCode()}` }, body: JSON.stringify({ character, text }) })
+    const res = await fetch('/api/tts', { method: 'POST', headers: auth(), body: JSON.stringify({ character, text }) })
     if (!res.ok || !res.headers.get('Content-Type')?.includes('audio')) throw new Error('no tts')
     url = URL.createObjectURL(await res.blob()); cache.set(key, url)
     if (cache.size > 40) { const old = cache.keys().next().value!; URL.revokeObjectURL(cache.get(old)!); cache.delete(old) }

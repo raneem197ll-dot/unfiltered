@@ -9,7 +9,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url)
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return
   // network first, cache as the offline fallback
-  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); caches.open(C).then(c => c.put(e.request, copy)) } return r })
+  e.respondWith(fetch(e.request).then(r => { if (r.ok && !r.redirected) { const copy = r.clone(); caches.open(C).then(c => c.put(e.request, copy)) } return r })
     .catch(async () => (await caches.match(e.request, { ignoreVary: true })) ?? (await caches.match('./'))))
 })
 
