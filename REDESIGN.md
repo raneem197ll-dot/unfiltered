@@ -30,3 +30,6 @@ All art is drawn in code for this project. Sounds are synthesized. Font: Bricola
 
 ## Gentle theme (v1.1)
 Soft pastels, hairline borders, soft shadows, three slow colour glows instead of floating shapes, slower motion, fade transitions.
+
+## v1.2 — refined jewel theme
+Replaced cartoon faces, stickers, planets and pastel/gold accents with monogram seals, a serif display face, editorial lists and jewel-tone light (violet, ruby, teal, emerald). No gold. The illustrated avatar remains only on the profile screen. Older sections describing the cartoon world are superseded.

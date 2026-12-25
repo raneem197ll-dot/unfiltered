@@ -9,7 +9,7 @@ import { field, Chips } from '../ui'
 export default function Games({ start }: { start?: string }) {
   const [game, setGame] = useState(start === 'remix' ? 'Sentence Remix' : 'Word Rescue')
   return (
-    <div className="space-y-3" style={{ ['--a' as string]: '#eed9a8' }}>
+    <div className="space-y-3" style={{ ['--a' as string]: '#9d8cff' }}>
       <h1 className="py-3 text-4xl font-black">Arcade</h1>
       <Chips all={['Word Rescue', 'Sentence Remix']} value={game} set={setGame} />
       {game === 'Word Rescue' ? <Rescue /> : <Remix />}
@@ -26,9 +26,9 @@ function Rescue() {
   return (
     <form className="pop space-y-3" onSubmit={e => { e.preventDefault(); if (result === null && guess.trim()) check() }}>
       <div className="flex items-center gap-3"><Mascot size={72} mood={result === null ? 'confused' : result ? 'excited' : 'idle'} /><p className="display text-xl font-black">Blot dropped a word. It means: {item.meaning}</p></div>
-      <input aria-label="The missing words" autoCapitalize="off" className={`${field} !text-dream`} value={guess} disabled={result !== null} onChange={e => setGuess(e.target.value)} placeholder="Which expression?" />
-      {result === null ? <button className="btn !text-dream" type="submit">Rescue it</button>
-        : <><p className="font-bold">{result ? 'Rescued.' : `It was “${item.text}”.`}</p><button type="button" className="btn !text-dream" onClick={() => { setDone([...done, item.id]); setGuess(''); setResult(null) }}>Next one</button></>}
+      <input aria-label="The missing words" autoCapitalize="off" className={`${field} `} value={guess} disabled={result !== null} onChange={e => setGuess(e.target.value)} placeholder="Which expression?" />
+      {result === null ? <button className="btn " type="submit">Rescue it</button>
+        : <><p className="font-bold">{result ? 'Rescued.' : `It was “${item.text}”.`}</p><button type="button" className="btn " onClick={() => { setDone([...done, item.id]); setGuess(''); setResult(null) }}>Next one</button></>}
     </form>)
 }
 const SENTENCES = PASSAGES.flatMap(p => p.text.match(/[^.!?]+[.!?]/g) ?? []).map(s => s.trim()).filter(s => { const n = s.split(' ').length; return n >= 6 && n <= 12 })
@@ -42,7 +42,7 @@ function Remix() {
     <div className="card space-y-4">
       <p className="label">Put the sentence back together</p>
       <p className="display min-h-16 text-2xl font-bold">{built || '…'}</p>
-      <div className="flex flex-wrap gap-2">{order.map((i, k) => <button key={i} disabled={picked.includes(i)} className="sticker disabled:opacity-20" style={{ background: ['#eed9a8', '#a8cfdc', '#eabda3', '#bcd6b0'][k % 4] }} onClick={() => tap(i)}>{words[i]}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{order.map((i, k) => <button key={i} disabled={picked.includes(i)} className="sticker disabled:opacity-20" style={{ background: ['#9d8cff', '#4fb3d9', '#e07a6e', '#9d8cff'][k % 4] }} onClick={() => tap(i)}>{words[i]}</button>)}</div>
       {full && <p className="font-bold">{right ? 'That’s the one.' : `The original: ${words.join(' ')}`}</p>}
       <div className="flex gap-2"><button className="btn" onClick={() => setPicked(picked.slice(0, -1))} disabled={!picked.length || full}>Undo</button><button className="btn btn-lime" onClick={() => { setPicked([]); setN(n + 1) }}>Another</button></div>
     </div>)

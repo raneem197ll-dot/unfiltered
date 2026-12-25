@@ -17,7 +17,7 @@ export default function Read({ start }: { start?: string }) {
     <div className="space-y-3">
       <h1 className="py-3 text-3xl font-black">Read</h1>
       {PASSAGES.map((x, n) => (
-        <button key={x.id} style={{ '--a': ['#4fe3ff', '#ffc24b', '#c2b6e4', '#ff6fb5', '#bcd6b0', '#ff7a6b'][n % 6] } as CSSProperties} className="card tint block w-full text-left transition active:scale-[0.98]" onClick={() => { if (containsChunk(x.text, x.chunk)) evidence(x.chunk, 'exposure', `reading:${x.id}`); setP(x) }}>
+        <button key={x.id} style={{ '--a': ['#4fe3ff', '#ffc24b', '#9d8cff', '#ff6fb5', '#9d8cff', '#ff7a6b'][n % 6] } as CSSProperties} className="card tint block w-full text-left transition active:scale-[0.98]" onClick={() => { if (containsChunk(x.text, x.chunk)) evidence(x.chunk, 'exposure', `reading:${x.id}`); setP(x) }}>
           <span className="label">{x.topic}{readings.some(r => r.passage === x.id) && ' · read'}</span>
           <span className="mt-2 block text-xl font-bold">{x.title}</span>
         </button>))}

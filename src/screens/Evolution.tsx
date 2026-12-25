@@ -92,7 +92,6 @@ export default function Evolution({ go }: { go: Go }) {
     </div>)
 }
 
-const PLANET = ['#eeadc0', '#a99bd6', '#eed9a8', '#bcd6b0', '#a8cfdc', '#eabda3']
 /** Sixteen chapters on a winding path. Numbers are expressions really recorded that week. */
 function Worlds({ now }: { now: number }) {
   const d = useData(), [open, setOpen] = useState(Math.min(now, 16))
@@ -101,8 +100,8 @@ function Worlds({ now }: { now: number }) {
   return (
     <section>
       <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-6">{WEEKS.map((x, i) => (
-        <button key={x.title} aria-pressed={open === i + 1} aria-label={`Week ${i + 1}: ${x.title}`} onClick={() => setOpen(i + 1)} className={`display grid shrink-0 place-items-center rounded-full border-4 text-xl font-black text-ink transition ${open === i + 1 ? 'size-24 border-dream' : 'size-16 border-ink'} ${i + 1 > now ? 'opacity-45' : ''}`} style={{ background: `radial-gradient(circle at 32% 28%, #f4f0f3, ${PLANET[i % 6]} 48%, #1a1824 120%)`, translate: `0 ${i % 2 ? 18 : -18}px` }}>{i + 1}</button>))}</div>
-      <div className="pop" style={{ ['--a' as string]: PLANET[(open - 1) % 6] }}>
+        <button key={x.title} aria-pressed={open === i + 1} aria-label={`Week ${i + 1}: ${x.title}`} onClick={() => setOpen(i + 1)} className={`display grid shrink-0 place-items-center rounded-full border text-xl transition duration-500 ${open === i + 1 ? 'size-20 border-sun text-sun' : 'size-14 border-line'} ${i + 1 > now ? 'opacity-45' : ''}`}>{i + 1}</button>))}</div>
+      <div className="pop" style={{ ['--a' as string]: '#9d8cff' }}>
         <p className="text-xs font-black uppercase tracking-widest">Week {open}{open > now ? ' · ahead of you' : ''}</p>
         <h2 className="text-2xl font-black">{w.title}</h2>
         <p className="mt-1 text-sm font-semibold">{open > now ? 'No evidence yet.' : `Expressions recorded in this chapter: ${seen(open - 1)}`}</p>

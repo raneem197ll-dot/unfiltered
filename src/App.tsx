@@ -22,7 +22,7 @@ import Discover from './screens/Discover'
 import Call from './Call'
 import { finishLogin } from './lib/spotify'
 
-export const COLORS = { home: '#bcd6b0', read: '#eabda3', echo: '#c2b6e4', talk: '#eeadc0', memory: '#eed9a8', sounds: '#e0a0a0', decoder: '#bcd6b0', me: '#eeadc0', settings: '#bcd6b0', explore: '#a8cfdc', evolution: '#bcd6b0', listen: '#eeadc0', gym: '#eabda3', write: '#eed9a8', discover: '#a8cfdc', games: '#eed9a8' }
+export const COLORS = { home: '#9d8cff', read: '#e07a6e', echo: '#b07ce8', talk: '#e06c9f', memory: '#6f93ff', sounds: '#d35d6e', decoder: '#45c29a', me: '#e06c9f', settings: '#9d8cff', explore: '#3fc1c9', evolution: '#45c29a', listen: '#e06c9f', gym: '#d35d6e', write: '#6f93ff', discover: '#3fc1c9', games: '#b07ce8' }
 // if the 3D chunk can't load (offline), skip straight into the app
 const Skip = ({ done }: { done: () => void }) => { useEffect(done, [done]); return null }
 const Intro = lazy<ComponentType<{ done: () => void }>>(() => import('./Intro').catch(() => ({ default: Skip })))
@@ -51,7 +51,7 @@ export default function App() {
       {!seen && !still && <Suspense fallback={null}><Intro done={done} /></Suspense>}
       {ring && <Call who={/^(jade|casey|alex|ryan|sam|morgan)$/.test(ring) ? ring : 'jade'} close={endRing} review={() => go('talk', ring)} />}
       <header className="flex items-center justify-between">
-        <button className="display text-lg font-black tracking-tighter" onClick={() => go('home')}>UNFILTERED<span className="text-lime">.</span></button>
+        <button className="display text-lg tracking-[0.32em]" onClick={() => go('home')}>UNFILTERED</button>
         <button aria-label="Settings" className="btn !px-3" onClick={() => go('settings')}><Cog size={18} /></button>
       </header>
       {broken && <p role="alert" className="card mt-3 text-sm">This browser isn’t saving data (private mode or full storage). Progress will be lost when you close it.</p>}
@@ -73,7 +73,7 @@ export default function App() {
         {tab === 'sounds' && <Sounds />}
         {tab === 'decoder' && <Decoder />}
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t-2 border-line bg-ink/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto grid max-w-xl grid-cols-5">
           {TABS.map(([id, label, Icon]) => <button key={id} onClick={() => go(id)} aria-current={tab === id} className={`flex flex-col items-center gap-1 py-3 text-[11px] transition ${tab === id ? '' : 'text-mute'}`} style={tab === id ? { color: COLORS[id] } : undefined}><Icon size={20} />{label}</button>)}
         </div>

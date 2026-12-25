@@ -1,8 +1,8 @@
 import type { Look } from './lib/store'
 
 export const SKIN = ['#ffe0c7', '#f2c29b', '#dca174', '#b97a50', '#8a5636', '#5c3826']
-export const COLOR = ['#1c1a1f', '#4a2c1d', '#a86b32', '#d9b36c', '#c2b6e4', '#ff6fb5', '#4fe3ff', '#bcd6b0', '#e8e4da', '#8c2f39']
-export const BG = ['#c2b6e4', '#ff6fb5', '#4fe3ff', '#ffc24b', '#bcd6b0', '#ff7a6b']
+export const COLOR = ['#1c1a1f', '#4a2c1d', '#a86b32', '#d9b36c', '#9d8cff', '#ff6fb5', '#4fe3ff', '#9d8cff', '#e8e4da', '#8c2f39']
+export const BG = ['#9d8cff', '#ff6fb5', '#4fe3ff', '#ffc24b', '#9d8cff', '#ff7a6b']
 export const STYLES = ['Hijab', 'Long', 'Curly', 'Bun', 'Bob', 'Short']
 export const EXTRAS = ['None', 'Glasses', 'Shades', 'Headphones']
 export const MOUTHS = ['Smile', 'Smirk', 'Laugh', 'Unbothered']

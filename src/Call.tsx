@@ -56,7 +56,7 @@ export default function Call({ who, close, review }: { who: string; close: () =>
   }
   const round = 'grid size-16 place-items-center rounded-full'
   return (
-    <div role="dialog" aria-label={`Call with ${name}`} className="fixed inset-0 z-[45] flex flex-col items-center overflow-y-auto bg-ink px-6 py-[max(2.5rem,env(safe-area-inset-top))] text-center" style={{ '--a': ART[who]?.color ?? '#bcd6b0', background: `radial-gradient(90% 60% at 50% 20%, ${ART[who]?.color ?? '#a99bd6'}66, #1a1824 75%)`, backgroundColor: '#1a1824' } as CSSProperties}>
+    <div role="dialog" aria-label={`Call with ${name}`} className="fixed inset-0 z-[45] flex flex-col items-center overflow-y-auto bg-ink px-6 py-[max(2.5rem,env(safe-area-inset-top))] text-center" style={{ '--a': ART[who]?.color ?? '#9d8cff', background: `radial-gradient(90% 60% at 50% 20%, ${ART[who]?.color ?? '#b07ce8'}66, #0c0c0e 75%)`, backgroundColor: '#0c0c0e' } as CSSProperties}>
       <span className="label">AI character · {live ? 'call in progress' : 'incoming call'}</span>
       <div className={`mt-6 rounded-full ${!live || busy ? 'ring-soft' : ''}`}><Character id={who} size={live ? 130 : 180} label={name} mood={speaking ? 'speaking' : busy ? 'thinking' : live ? 'listening' : 'idle'} /></div>
       <h2 className="mt-4 text-4xl font-black">{name}</h2>
