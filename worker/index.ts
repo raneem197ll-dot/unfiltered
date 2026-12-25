@@ -1,25 +1,40 @@
 export interface Env {
-  AI: { run(model: string, input: unknown): Promise<any> }
+  AI: { run(model: string, input: unknown, options?: unknown): Promise<any> }
   DB?: D1Database
   ASSETS: { fetch(r: Request): Promise<Response> }
   APP_CODE?: string
   AZURE_SPEECH_KEY?: string
   AZURE_SPEECH_REGION?: string
 }
+import { pushRoute, sendDue } from './push'
 import { PERSONAS, RULES, NATURALIZE, about, targets } from '../src/lib/personas'
 const LLM = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 const STT = '@cf/openai/whisper-large-v3-turbo'
 // Our own soft caps, kept under Cloudflare's daily free allocation.
-export const CAPS: Record<string, number> = { chat: 80, gen: 40, naturalize: 30, stt: 150, assess: 60, backup: 100 }
+export const CAPS: Record<string, number> = { chat: 80, gen: 40, naturalize: 30, stt: 150, assess: 60, backup: 100, tts: 4000 }
+// Deepgram Aura voices on Workers AI, one per character.
+export const VOICES: Record<string, string> = { jade: 'asteria', casey: 'luna', alex: 'orion', ryan: 'perseus', sam: 'athena', morgan: 'zeus', taylor: 'stella' }
 
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } })
 
-async function underCap(env: Env, kind: string): Promise<boolean> {
+// Tables are created on first use, so deploying needs no migration step.
+const ready = new WeakSet<object>()
+export async function schema(db: D1Database) {
+  if (ready.has(db) || !db.batch) return
+  await db.batch([
+    'CREATE TABLE IF NOT EXISTS backups (user_id TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS usage_daily (day TEXT NOT NULL, kind TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day,kind))',
+    'CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, hour INTEGER NOT NULL, origin TEXT NOT NULL, last_day TEXT)',
+  ].map(q => db.prepare(q)))
+  ready.add(db)
+}
+async function underCap(env: Env, kind: string, n = 1): Promise<boolean> {
   if (!env.DB) return false // fail closed: no counter, no AI spend
   const day = new Date().toISOString().slice(0, 10)
   const row = await env.DB.prepare(
-    'INSERT INTO usage_daily(day,kind,count) VALUES(?1,?2,1) ON CONFLICT(day,kind) DO UPDATE SET count=count+1 RETURNING count'
-  ).bind(day, kind).first<{ count: number }>()
+    'INSERT INTO usage_daily(day,kind,count) VALUES(?1,?2,?3) ON CONFLICT(day,kind) DO UPDATE SET count=count+?3 RETURNING count'
+  ).bind(day, kind, n).first<{ count: number }>()
   return !!row && row.count <= CAPS[kind]
 }
 
@@ -33,7 +48,9 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url)
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req)
-    if (!env.APP_CODE || req.headers.get('Authorization') !== `Bearer ${env.APP_CODE}`) return json({ error: 'unauthorized' }, 401)
+    if (env.DB) await schema(env.DB)
+    // a long code is what makes guessing hopeless, so a short one is refused outright
+    if (!env.APP_CODE || env.APP_CODE.length < 12 || req.headers.get('Authorization') !== `Bearer ${env.APP_CODE}`) return json({ error: 'unauthorized' }, 401)
     const route = url.pathname.slice(5)
     const azure = !!(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION)
     try {
@@ -53,7 +70,18 @@ export default {
           .bind('raneem', text, Date.now()).run()
         return json({ ok: true })
       }
+      if (route.startsWith('push/')) return env.DB ? pushRoute(route.slice(5), req, env.DB, url.origin) : json({ error: 'no_database' }, 503)
       if (req.method !== 'POST') return json({ error: 'method' }, 405)
+
+      if (route === 'tts') {
+        const b = (await req.json()) as any
+        const text = String(b.text ?? '').slice(0, 500), speaker = VOICES[b.character] ?? 'asteria'
+        if (!text) return json({ error: 'bad_request' }, 400)
+        if (!(await underCap(env, 'tts', text.length))) return json({ error: 'quota' }, 429)
+        const audio: Response = await env.AI.run('@cf/deepgram/aura-1', { text, speaker }, { returnRawResponse: true })
+        if (!audio.ok) return json({ error: 'provider' }, 502)
+        return new Response(audio.body, { headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'private, max-age=86400' } })
+      }
 
       if (route === 'transcribe' || route === 'assess') {
         const audio = await req.arrayBuffer()
@@ -118,5 +146,10 @@ export default {
     } catch {
       return json({ error: 'provider' }, 502)
     }
+  },
+  async scheduled(_e: unknown, env: Env): Promise<void> {
+    if (!env.DB) return
+    await schema(env.DB)
+    await sendDue(env.DB)
   },
 }

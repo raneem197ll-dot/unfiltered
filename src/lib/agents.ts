@@ -21,6 +21,13 @@ export function team(d: Data, now = Date.now()): { notes: Note[]; boost: 'read' 
   const read = d.readings.filter(r => r.at >= now - WEEK)
   if (!read.length) add('Reading', 'Add one new text', 'No reading this week')
   else if (new Set(read.map(r => r.passage)).size === 1 && read.length > 2) add('Reading', 'Try an unseen text', 'Re-reading one passage can look like progress')
+  const said = d.said.length + Object.values(d.chats).flat().filter(m => m.role === 'user').length
+  const rate = (from: number, to: number) => { const l = d.log.filter(x => x.at >= from && x.at < to); const t = l.reduce((n, x) => n + x.total, 0); return t >= 5 ? l.reduce((n, x) => n + x.ok, 0) / t : null }
+  const before = rate(now - 2 * WEEK, now - WEEK), after = rate(now - WEEK, now + 1)
+  if (said >= 40 && before !== null && after !== null && after <= before) add('Auditor', 'Possible stagnation: change the method', `Lots of chat, but scored answers went ${Math.round(before * 100)}% to ${Math.round(after * 100)}%`)
+  const lab = d.log.filter(l => l.skill.startsWith('Listening')), outside = d.outside.slice(-5)
+  const labRate = lab.reduce((n, l) => n + l.ok, 0) / (lab.reduce((n, l) => n + l.total, 0) || 1)
+  if (lab.length >= 3 && outside.length >= 3 && labRate >= 0.7 && outside.reduce((n, o) => n + o.got, 0) / outside.length < 2) add('Examiner', 'Transfer gap: practise with real speakers', 'You follow the AI episodes better than real videos')
   const boost = due >= 5 ? 'memory' : !read.length ? 'read' : missing.includes('Listening') ? 'sounds' : repeat ? 'talk' : null
   add('Chief', boost ? `Give more time to ${boost === 'sounds' ? 'listening' : boost === 'talk' ? 'conversation' : boost}` : 'Keep today’s plan', wk.weakest ? `Weakest measured: ${wk.weakest}` : 'Not enough scored attempts to rank skills')
   return { notes, boost }

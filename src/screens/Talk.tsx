@@ -3,15 +3,17 @@ import { Send, Sparkles, Loader2, Zap, Volume2, ClipboardCheck, AudioLines } fro
 import WordSheet from '../WordSheet'
 import { today } from '../lib/curriculum'
 import { containsChunk } from '../lib/memory'
-import { speak, canSpeak } from '../lib/audio'
+import { allocate } from '../lib/discovery'
+import { speakAs, unlockAudio } from '../lib/voice'
+import { canSpeak } from '../lib/audio'
 import { CHARACTERS } from '../lib/content'
-import { useData, update, detectUsage, getData, evidence, addMistakes, type Msg } from '../lib/store'
+import { useData, update, detectUsage, getData, evidence, addMistakes, discover, type Msg } from '../lib/store'
 import { api } from '../lib/api'
 import Avatar, { CAST, BG } from '../Avatar'
 import Recorder from '../Recorder'
 
 const nameOf = (id: string) => CHARACTERS.find(c => c.id === id)?.name ?? id
-const goal = () => today(getData().start).words
+const goal = () => allocate(getData(), today(getData().start).words)
 /** Hearing a target counts as exposure only. */
 const noteHeard = (reply: string, ctx: string) => goal().filter(w => containsChunk(reply, w)).forEach(w => evidence(w, 'exposure', ctx))
 const aboutMe = () => { const m = getData().me; return [m.vibes.join(', '), m.about].filter(Boolean).join('. ') }
@@ -37,13 +39,14 @@ export default function Talk({ start }: { start?: string }) {
   async function reply(id: string, history: Msg[], speaker: string) {
     const { reply } = await api.chat(speaker, turns(history, speaker, id === 'gc'), aboutMe(), goal())
     noteHeard(reply, `chat:${id}`)
-    if (voice) speak(reply)
+    if (voice) void speakAs(speaker, reply)
     const next: Msg[] = [...history, { role: 'assistant', content: reply, by: speaker }]
     save(id, next); return next
   }
   const two = () => CHARACTERS.map(c => c.id).sort(() => Math.random() - 0.5).slice(0, 2)
   async function run(content: string | null) {
     if (busy) return
+    if (voice) unlockAudio()
     const id = who
     setBusy('send'); setError(''); setFix(null)
     try {
@@ -52,7 +55,7 @@ export default function Talk({ start }: { start?: string }) {
         const opener: Msg = { role: 'user', content: '(Start something new: a short, surprising opener.)' }
         const { reply: first } = await api.chat(speaker, [...turns(msgs, speaker, id === 'gc').slice(-6), opener], aboutMe(), goal())
         noteHeard(first, `chat:${id}`)
-        if (voice) speak(first)
+        if (voice) void speakAs(speaker, first)
         save(id, [...msgs, { role: 'assistant', content: first, by: speaker }])
       } else {
         let next: Msg[] = [...msgs, { role: 'user', content }]
@@ -61,6 +64,7 @@ export default function Talk({ start }: { start?: string }) {
           next = await reply(id, next, speaker)
           if (k === 0) { detectUsage(content, `chat:${id}`, heard); setText('') }
         }
+        void discover(api.json).catch(() => {})
       }
     } catch (e) { setError((e as Error).message) }
     setBusy('')
@@ -105,7 +109,7 @@ export default function Talk({ start }: { start?: string }) {
         {!msgs.length && <p className="py-8 text-center text-sm text-mute">Say something, or let them start. Lost? Tap any word, or just ask.</p>}
         {msgs.map((m, i) => m.role === 'user'
           ? <div key={i} className="flex items-end justify-end gap-2"><p className="max-w-[78%] rounded-3xl bg-accent px-4 py-2.5 text-ink">{m.content}</p><Avatar look={d.me.look} size={30} label="you" /></div>
-          : <div key={i} className="flex items-end gap-2"><Avatar look={CAST[m.by ?? who] ?? CAST.jade} size={30} label="" /><p className="max-w-[72%] rounded-3xl bg-panel px-4 py-2.5">{group && <b className="block text-xs" style={{ color: BG[CAST[m.by!]?.bg ?? 0] }}>{nameOf(m.by!)}</b>}{m.content.split(/(\s+)/).map((w, k) => { const clean = w.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ''); return clean ? <span key={k} role="button" tabIndex={0} className="cursor-pointer rounded active:bg-white/15" onClick={() => setWord({ phrase: clean, context: m.content })} onKeyDown={e => e.key === 'Enter' && setWord({ phrase: clean, context: m.content })}>{w}</span> : w })}</p>{canSpeak() && <button aria-label="Play message" className="p-2 text-mute" onClick={() => speak(m.content, 0.95)}><Volume2 size={16} /></button>}</div>)}
+          : <div key={i} className="flex items-end gap-2"><Avatar look={CAST[m.by ?? who] ?? CAST.jade} size={30} label="" /><p className="max-w-[72%] rounded-3xl bg-panel px-4 py-2.5">{group && <b className="block text-xs" style={{ color: BG[CAST[m.by!]?.bg ?? 0] }}>{nameOf(m.by!)}</b>}{m.content.split(/(\s+)/).map((w, k) => { const clean = w.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ''); return clean ? <span key={k} role="button" tabIndex={0} className="cursor-pointer rounded active:bg-white/15" onClick={() => setWord({ phrase: clean, context: m.content })} onKeyDown={e => e.key === 'Enter' && setWord({ phrase: clean, context: m.content })}>{w}</span> : w })}</p>{canSpeak() && <button aria-label="Play message" className="p-2 text-mute" onClick={() => void speakAs(m.by ?? who, m.content)}><Volume2 size={16} /></button>}</div>)}
         {busy === 'send' && <p className="flex items-center gap-2 text-sm text-mute"><Loader2 size={14} className="animate-spin" /> typing…</p>}
         <div ref={end} />
       </div>

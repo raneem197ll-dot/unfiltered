@@ -1,6 +1,8 @@
 import { useData } from '../lib/store'
 import { weekly, streak, xp } from '../lib/stats'
 import { team } from '../lib/agents'
+import { baseline, habits, learningDNA, milestones, NEEDED } from '../lib/insights'
+import type { Go } from '../App'
 import TimeMachine from '../TimeMachine'
 import { STATES } from '../lib/memory'
 import { WEEKS, today } from '../lib/curriculum'
@@ -8,9 +10,9 @@ import { WEEKS, today } from '../lib/curriculum'
 const SKILLS = [['Speaking', 'B', 'Self-reported'], ['Listening', 'A–B', 'Self-reported'], ['Reading', 'A–B', 'Self-reported'], ['Writing', '—', 'Not assessed'], ['Pronunciation', '—', 'Not assessed']]
 const GRAMMAR = [['Present simple / continuous', '2–3'], ['Past simple / continuous', '2'], ['Present perfect', '2'], ['Future forms', '2–3'], ['Conditionals', '2'], ['Modals', '2–3'], ['Relative clauses', '2'], ['Passive', '2'], ['Reported speech', '2'], ['Articles', '2'], ['Prepositions', '2'], ['Gerunds / infinitives', '2'], ['Linking words', '2']]
 
-export default function Evolution() {
+export default function Evolution({ go }: { go: Go }) {
   const d = useData(), t = today(d.start)
-  const paced = d.readings.filter(r => r.wpm !== undefined), quiz = d.readings.filter(r => r.asked)
+  const paced = d.readings.filter(r => r.wpm !== undefined).filter((r, i, a) => a.findIndex(x => x.passage === r.passage) === i), quiz = d.readings.filter(r => r.asked)
   const sum = (k: 'correct' | 'asked') => quiz.reduce((n, r) => n + r[k]!, 0)
   const items = Object.values(d.items), wk = weekly(d), silent = d.readings.filter(r => r.silent)
   return (
@@ -38,6 +40,22 @@ export default function Evolution() {
         {team(d).notes.map(n => <p key={n.agent + n.decision} className="mt-3 border-l-2 border-accent/50 pl-3 text-sm"><b>{n.agent}:</b> {n.decision}<span className="block text-mute">{n.evidence}</span></p>)}
         <p className="mt-3 text-xs text-mute">These are rules in code reading your record, not separate AI models.</p>
       </details>
+      <section className="card">
+        <span className="label">Baseline · counted from real attempts</span>
+        {baseline(d).map(([name, n, where]) => <button key={name} onClick={() => go(where as Parameters<Go>[0])} className="flex w-full justify-between gap-2 border-b border-line py-2 text-left text-sm last:border-0"><span>{name}</span><span className={n ? 'text-lime' : 'text-mute'}>{n ? `${n} attempt${n > 1 ? 's' : ''}` : 'Not assessed'}</span></button>)}
+      </section>
+      <section className="card space-y-1">
+        <span className="label">Grammar seen in your messages</span>
+        {Object.entries(d.grammar).map(([name, g]) => <p key={name} className="flex justify-between gap-2 text-sm"><span>{name}</span><b>{g.count}×</b></p>)}
+        {!Object.keys(d.grammar).length && <p className="text-sm text-mute">Nothing yet. Chat and it fills.</p>}
+        <p className="text-xs text-mute">Pattern matching: “possible use”, not proof it was correct.</p>
+        {habits(d).map(x => <p key={x.h} className="text-sm">You lean on <b>“{x.h}”</b> ({x.per100.toFixed(1)} per 100 words).</p>)}
+      </section>
+      <details className="card"><summary className="cursor-pointer font-bold">Learning DNA · what sticks for you</summary>
+        {learningDNA(d).map(g => <p key={g.source} className="mt-2 flex justify-between text-sm"><span>First met in: {g.source}</span><span>{g.enough ? `${Math.round(g.ok / g.total * 100)}% recalled` : `${g.total}/${NEEDED} tries`}</span></p>)}
+        <p className="mt-2 text-xs text-mute">Tentative. No percentage until there are {NEEDED} recall tries.</p>
+      </details>
+      <section className="card space-y-1"><span className="label">Milestones</span>{milestones(d).map(([m, done]) => <p key={m} className={`text-sm ${done ? 'text-lime' : 'text-mute'}`}>{done ? '●' : '○'} {m}</p>)}</section>
       <TimeMachine />
       <section className="card">
         <span className="label">Starting point · estimate A2+ to early B1</span>

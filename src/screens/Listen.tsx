@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Play, Square, Eye, Sparkles } from 'lucide-react'
 import { api } from '../lib/api'
-import { speakLines, stopSpeaking, canSpeak } from '../lib/audio'
+import { canSpeak } from '../lib/audio'
+import { playEpisode, hush, unlockAudio } from '../lib/voice'
 import { useData, update, addLog, type Episode } from '../lib/store'
 import { today } from '../lib/curriculum'
 import { Busy, Err, Chips } from '../ui'
@@ -16,9 +17,9 @@ export default function Listen({ go }: { go: Go }) {
   const [show, setShow] = useState<(typeof SHOWS)[number]>('Daily chaos')
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [text, setText] = useState(false), [rate, setRate] = useState(1)
   const [ans, setAns] = useState<Record<number, number>>({}), [why, setWhy] = useState('')
-  useEffect(() => () => { stopSpeaking() }, [])
+  useEffect(() => () => { hush() }, [])
   async function make() {
-    setBusy(true); setError(''); setAns({}); setText(false); setWhy(''); stopSpeaking()
+    setBusy(true); setError(''); setAns({}); setText(false); setWhy(''); hush()
     try {
       const t = today(d.start)
       const e = await api.json<Episode>(`Write an original, funny, natural American English audio episode: ${CAST_OF[show]}. 10 to 14 short lines, listener level A2+ to B1. Weave in two or three of: ${t.words.join('; ')}. Then 3 questions: main idea, one detail, one implied meaning. Shape: {"title":"","lines":[{"who":"","text":""}],"questions":[{"q":"","options":["","",""],"answer":0}]}`)
@@ -39,8 +40,8 @@ export default function Listen({ go }: { go: Go }) {
       <button className="btn btn-lime w-full" disabled={busy} onClick={make}><Sparkles size={16} /> New episode</button>
       {busy && <Busy text="Recording the episode…" />}<Err e={error} />
       {ep && <>
-        <div className="card tint space-y-3"><span className="label">AI-written · device voices</span><h2 className="text-xl font-black">{ep.title}</h2>
-          {canSpeak() ? <div className="flex flex-wrap gap-2"><button className="btn btn-lime" onClick={() => speakLines(ep.lines, rate)}><Play size={16} /> Play</button><button className="btn" aria-label="Stop" onClick={stopSpeaking}><Square size={16} /></button>{[0.8, 1, 1.15].map(r => <button key={r} className={`btn !px-3 ${rate === r ? 'border-accent' : ''}`} onClick={() => setRate(r)}>{r}×</button>)}</div> : <p className="text-sm text-mute">This browser has no speech voices.</p>}
+        <div className="card tint space-y-3"><span className="label">AI-written · AI voices</span><h2 className="text-xl font-black">{ep.title}</h2>
+          {canSpeak() ? <div className="flex flex-wrap gap-2"><button className="btn btn-lime" onClick={() => { unlockAudio(); void playEpisode(ep.lines, rate) }}><Play size={16} /> Play</button><button className="btn" aria-label="Stop" onClick={hush}><Square size={16} /></button>{[0.8, 1, 1.15].map(r => <button key={r} className={`btn !px-3 ${rate === r ? 'border-accent' : ''}`} onClick={() => setRate(r)}>{r}×</button>)}</div> : <p className="text-sm text-mute">This browser has no speech voices.</p>}
         </div>
         <p className="label">Listen first. No text.</p>
         {ep.questions.map((q, i) => <div key={i} className="card space-y-2"><p className="font-medium">{q.q}</p>{q.options.map((o, k) => <button key={k} onClick={() => answer(i, k)} className={`btn w-full justify-start text-left ${i in ans && k === q.answer ? 'border-accent text-accent' : ans[i] === k ? 'border-red-500 text-red-400' : ''}`}>{o}</button>)}</div>)}

@@ -8,6 +8,7 @@ import { encodeWav } from '../src/lib/audio'
 import worker, { type Env } from '../worker/index'
 
 const t0 = Date.UTC(2026, 0, 1)
+const CODE = 'test-code-1234567'
 describe('memory engine', () => {
   const seen = record(newItem('hear me out', '', '', t0), 'exposure', 'echo', t0)
   it('ignores immediate repetition and immediate recall', () => {
@@ -52,11 +53,11 @@ describe('audio', () => {
 describe('worker', () => {
   let n = 0
   const env = (over: Partial<Env> = {}): Env => ({
-    APP_CODE: 'x', ASSETS: { fetch: async () => new Response('app') },
+    APP_CODE: CODE, ASSETS: { fetch: async () => new Response('app') },
     AI: { run: async () => ({ response: 'hey', text: 'hi' }) },
     DB: { prepare: () => ({ bind: () => ({ first: async () => ({ count: ++n }) }) }) } as any, ...over,
   })
-  const chat = (e: Env, code = 'x') => worker.fetch(new Request('https://a/api/chat', { method: 'POST', headers: { Authorization: `Bearer ${code}` }, body: JSON.stringify({ character: 'jade', messages: [{ role: 'user', content: 'yo' }] }) }), e)
+  const chat = (e: Env, code = CODE) => worker.fetch(new Request('https://a/api/chat', { method: 'POST', headers: { Authorization: `Bearer ${code}` }, body: JSON.stringify({ character: 'jade', messages: [{ role: 'user', content: 'yo' }] }) }), e)
   it('rejects a wrong or unset code', async () => {
     expect((await chat(env(), 'nope')).status).toBe(401)
     expect((await chat(env({ APP_CODE: undefined }))).status).toBe(401)
@@ -67,7 +68,7 @@ describe('worker', () => {
   })
   it('spends nothing without a usage counter', async () => expect((await chat(env({ DB: undefined }))).status).toBe(429))
   it('gives no pronunciation score without a provider', async () => {
-    const r = await worker.fetch(new Request('https://a/api/assess?ref=hi', { method: 'POST', headers: { Authorization: 'Bearer x' }, body: new Uint8Array(10) }), env())
+    const r = await worker.fetch(new Request('https://a/api/assess?ref=hi', { method: 'POST', headers: { Authorization: `Bearer ${CODE}` }, body: new Uint8Array(10) }), env())
     expect(r.status).toBe(501)
   })
 })

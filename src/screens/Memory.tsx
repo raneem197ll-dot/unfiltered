@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useData, evidence } from '../lib/store'
+import { useData, evidence, forget } from '../lib/store'
 import { CHUNKS } from '../lib/content'
 import { dueItems, containsChunk, DAY, type Item } from '../lib/memory'
 
@@ -22,6 +22,8 @@ export default function Memory() {
           <summary className="flex cursor-pointer justify-between gap-3"><b>{i.text}</b><span className="shrink-0 text-xs text-accent">{i.state}</span></summary>
           <p className="mt-2 text-sm text-mute">{i.meaning || 'Heard in a chat. Tap it there to get its meaning.'}</p>
           <p className="mt-2 text-xs text-mute">Seen {i.exposures} · recalled {i.recallOk} · missed {i.recallFail} · prompted {i.prompted} · spontaneous {i.spontaneous} · contexts {i.contexts.length} · next {i.due <= Date.now() ? 'now' : `in ${Math.max(1, Math.ceil((i.due - Date.now()) / DAY))}d`}</p>
+          {i.observed && <p className="mt-1 text-xs text-lime">First seen in your own words. Source unknown.</p>}
+          <button className="btn mt-2 !min-h-9 text-xs" onClick={() => confirm(`Delete “${i.text}” and its history?`) && forget(i.id)}>Delete</button>
         </details>))}
     </div>)
 }

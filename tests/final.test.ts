@@ -1,0 +1,71 @@
+import { describe, it, expect } from 'vitest'
+import { containsForm, grammarIn, verifyFound, newBudget, allocate } from '../src/lib/discovery'
+import { learningDNA, baseline } from '../src/lib/insights'
+import { newItem, record, DAY } from '../src/lib/memory'
+import { empty } from '../src/lib/store'
+import { vapidHeader, isPushEndpoint, riyadh } from '../worker/push'
+import worker, { type Env } from '../worker/index'
+
+const t0 = Date.UTC(2026, 0, 1)
+describe('organic discovery', () => {
+  it('keeps one entry across inflections, whole words only', () => {
+    expect(containsForm('I was overwhelmed yesterday', 'overwhelm')).toBe(true)
+    expect(containsForm('we are making it', 'make it')).toBe(true)
+    expect(containsForm('the cartoon', 'car')).toBe(false)
+  })
+  it('accepts only words she typed that nobody had just said', () => {
+    const found = [{ text: 'overwhelming' }, { text: 'invented thing' }, { text: 'hang out' }]
+    const got = verifyFound(found, ['That whole situation was overwhelming, we hang out'], ['wanna hang out?'], {})
+    expect(got.map(f => f.text)).toEqual(['overwhelming'])
+  })
+  it('spots possible grammar', () => {
+    expect(grammarIn('If I had time I would build it')).toContain('Conditional')
+    expect(grammarIn('I have been working on it')).toContain('Present perfect continuous')
+    expect(grammarIn('I like cats')).toEqual([])
+  })
+})
+describe('learning debt', () => {
+  it('shrinks new targets as reviews pile up', () => {
+    expect([newBudget(0), newBudget(11), newBudget(30)]).toEqual([8, 4, 2])
+    const d = empty()
+    expect(allocate(d, ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'])).toHaveLength(8)
+  })
+  it('lets forgetting undo a state', () => {
+    let i = record(newItem('x', 'm', '', t0), 'exposure', 'a', t0)
+    i = record(i, 'recall', 'r', t0 + DAY); i = record(i, 'recall', 'r', t0 + 20 * DAY)
+    expect(record(i, 'fail', 'r', t0 + 60 * DAY).state).toBe('Recalled')
+  })
+})
+describe('honest reporting', () => {
+  it('says nothing about learning style without data', () => {
+    const d = empty(); d.items.x = { ...newItem('x', '', '', t0), recallOk: 2, contexts: ['chat:jade'] }
+    expect(learningDNA(d)[0].enough).toBe(false)
+    expect(baseline(empty()).every(a => a[1] === 0)).toBe(true)
+  })
+})
+describe('push', () => {
+  it('only accepts real push services', () => {
+    expect(isPushEndpoint('https://web.push.apple.com/abc')).toBe(true)
+    expect(isPushEndpoint('https://evil.com/push.apple.com')).toBe(false)
+    expect(isPushEndpoint('http://web.push.apple.com/a')).toBe(false)
+  })
+  it('signs a VAPID token that verifies', async () => {
+    const pair = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])) as CryptoKeyPair
+    const h = await vapidHeader('https://web.push.apple.com/x', 'https://app.example', { priv: await crypto.subtle.exportKey('jwk', pair.privateKey), pub: 'PUB' }, t0)
+    const [head, claims, sig] = h.match(/t=([^,]+)/)![1].split('.')
+    const bytes = Uint8Array.from(atob(sig.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
+    expect(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pair.publicKey, bytes, new TextEncoder().encode(`${head}.${claims}`))).toBe(true)
+    expect(JSON.parse(atob(claims)).aud).toBe('https://web.push.apple.com')
+  })
+  it('uses Riyadh time', () => expect(riyadh(Date.UTC(2026, 0, 1, 16)).hour).toBe(19))
+})
+describe('voice route', () => {
+  it('returns audio and counts characters against the cap', async () => {
+    let used = 0
+    const env: Env = { APP_CODE: 'test-code-1234567', ASSETS: { fetch: async () => new Response('') }, AI: { run: async () => new Response('mp3') },
+      DB: { prepare: () => ({ bind: (_d: string, _k: string, n: number) => ({ first: async () => ({ count: (used += n) }) }) }) } as any }
+    const call = () => worker.fetch(new Request('https://a/api/tts', { method: 'POST', headers: { Authorization: 'Bearer test-code-1234567' }, body: JSON.stringify({ character: 'jade', text: 'a'.repeat(500) }) }), env)
+    expect((await call()).headers.get('Content-Type')).toBe('audio/mpeg')
+    used = 4000; expect((await call()).status).toBe(429)
+  })
+})

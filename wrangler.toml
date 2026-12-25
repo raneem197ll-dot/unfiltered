@@ -14,8 +14,10 @@ binding = "AI"
 [[d1_databases]]
 binding = "DB"
 database_name = "unfiltered"
-database_id = "REPLACE_WITH_YOUR_D1_ID"
-migrations_dir = "migrations"
+# No id: wrangler creates the database on the first deploy.
 
-# Secrets (never commit): wrangler secret put APP_CODE
+[triggers]
+crons = ["0 * * * *"]
+
+# Secrets (never commit): add APP_CODE in the Cloudflare dashboard (Settings, Variables and Secrets)
 # Optional pronunciation scoring: AZURE_SPEECH_KEY, AZURE_SPEECH_REGION

@@ -1,17 +1,18 @@
-import { useState, type CSSProperties } from 'react'
-import { PhoneIncoming, Phone, PhoneOff, BookOpen, Ear, MessageCircle, Brain, Volume2 } from 'lucide-react'
+import { useState } from 'react'
+import { PhoneIncoming, BookOpen, Ear, MessageCircle, Brain, Volume2 } from 'lucide-react'
 import { team } from '../lib/agents'
 import { streak } from '../lib/stats'
 import { useData, update } from '../lib/store'
 import { dueItems, normalize } from '../lib/memory'
 import { PASSAGES } from '../lib/content'
 import { today } from '../lib/curriculum'
-import { speak } from '../lib/audio'
+import { newBudget } from '../lib/discovery'
+import Call from '../Call'
 import Avatar, { CAST } from '../Avatar'
 import WordSheet from '../WordSheet'
 import { COLORS, type Go } from '../App'
 
-const LINES = ['Okay, I have a story for you. It involves my roommate and a blender.', 'I need your opinion. Right now.', 'So something awkward just happened and you have to hear it.']
+const MOODS = [['I just wanna talk', 'talk', 'jade'], ['I’m bored', 'discover', undefined], ['Can’t be bothered', 'read', undefined], ['Teach me something weird', 'talk', 'sam'], ['I’m locked in', 'gym', 'Examiner']] as const
 
 export default function Home({ go }: { go: Go }) {
   const d = useData(), t = today(d.start), hour = new Date().getHours()
@@ -19,9 +20,6 @@ export default function Home({ go }: { go: Go }) {
   const next = PASSAGES.find(p => !d.readings.some(r => r.passage === p.id)) ?? PASSAGES[d.readings.length % PASSAGES.length]
   const paced = d.readings.filter(r => r.wpm !== undefined)
   const [calling, setCalling] = useState(false), [word, setWord] = useState<string | null>(null)
-  const line = LINES[new Date().getDate() % LINES.length]
-  const [copied, setCopied] = useState(false)
-  const prompt = `Play Jade, a playful AI friend on a voice call with me, Raneem (English A2+ to B1). Speak casual American English in short turns. Don't praise automatically; reuse the correct form when I make a mistake. If I say I'm lost, explain with easier words, then continue. Try to make me use: ${t.words.slice(0, 4).join(', ')}. Start with a short story.`
   const rows = [
     ['read', 'Reading Beast', t.plan.reading, 30, BookOpen, next.id],
     ['sounds', 'Ear training', 'Ship or sheep?', 10, Ear, undefined],
@@ -37,9 +35,11 @@ export default function Home({ go }: { go: Go }) {
       </div>
       <p className="text-mute">A little chaos. A little learning.{run > 0 && <b className="text-amber"> · {run} day streak</b>}</p>
       <div className="flex gap-2 overflow-x-auto">{[15, 30, 60, 120].map(m => <button key={m} aria-pressed={d.minutes === m} className={`btn shrink-0 !min-h-9 !px-3 text-xs ${d.minutes === m ? 'btn-lime' : ''}`} onClick={() => update(() => ({ minutes: m }))}>{m} min day</button>)}</div>
-      <button className="card flex w-full items-center gap-3 text-left" onClick={() => setCalling(true)}>
+      <div className="flex gap-2 overflow-x-auto">{MOODS.map(([l, to, arg]) => <button key={l} className="btn shrink-0 !min-h-9 !px-3 text-xs" onClick={() => go(to, arg)}>{l}</button>)}</div>
+      {newBudget(due) < 8 && <p className="card text-sm">{due} reviews are waiting, so new words are down to {newBudget(due)} today. No catching up all at once.</p>}
+      {d.snooze < Date.now() && <button className="card flex w-full items-center gap-3 text-left" onClick={() => setCalling(true)}>
         <Avatar look={CAST.jade} size={52} label="" /><span className="flex-1"><b className="block">Jade is calling…</b><span className="text-sm text-mute">Girl, I have a story for you.</span></span><PhoneIncoming className="text-lime" />
-      </button>
+      </button>}
       <section className="card">
         <span className="label">Week {t.week} of 16 · {t.review ? 'Review day' : `Day ${t.day}`}</span>
         <h2 className="mt-1 text-xl font-black">Taylor’s plan for you</h2>
@@ -61,17 +61,6 @@ export default function Home({ go }: { go: Go }) {
         <span className="text-sm text-mute">{paced.length ? `Latest of ${paced.length} recorded readings` : 'No measured reading yet. This fills with your own results only.'}</span>
       </button>
       {word && <WordSheet phrase={word} context={`Week theme: ${t.plan.title}`} close={() => setWord(null)} />}
-      {calling && (
-        <div role="dialog" aria-label="Incoming call" className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-ink px-8 py-20 text-center" style={{ '--a': '#c6ff3d' } as CSSProperties}>
-          <div className="space-y-4"><span className="label">AI character · preview call</span><div className="ring-soft mx-auto w-fit rounded-full"><Avatar look={CAST.jade} size={150} label="Jade" /></div><h2 className="text-3xl font-black">Jade</h2><p className="text-mute">She talks, you type. Live two-way voice isn’t built yet.</p></div>
-          <div className="flex w-full max-w-xs justify-between">
-            <button aria-label="Decline" className="grid size-20 place-items-center rounded-full bg-coral text-ink" onClick={() => setCalling(false)}><PhoneOff /></button>
-            <button aria-label="Accept" className="grid size-20 place-items-center rounded-full bg-lime text-ink" onClick={() => { speak(line); go('talk', 'jade') }}><Phone /></button>
-          </div>
-          <details className="w-full max-w-xs text-left text-xs text-mute"><summary className="cursor-pointer text-center">Want a live two-way call?</summary>
-            <p className="my-2">Copy this, start voice mode in the Claude app, and paste or read it first. That chat isn’t saved here.</p>
-            <p className="select-all rounded-2xl border border-line p-3">{prompt}</p>
-            <button className="btn mt-2 w-full" onClick={() => navigator.clipboard?.writeText(prompt).then(() => setCopied(true)).catch(() => {})}>{copied ? 'Copied' : 'Copy'}</button></details>
-        </div>)}
+      {calling && <Call who="jade" close={() => setCalling(false)} review={() => go('talk', 'jade')} />}
     </div>)
 }

@@ -17,6 +17,8 @@ import Listen from './screens/Listen'
 import Gym from './screens/Gym'
 import Write from './screens/Write'
 import Discover from './screens/Discover'
+import Call from './Call'
+import { finishLogin } from './lib/spotify'
 
 export const COLORS = { home: '#c6ff3d', read: '#4fe3ff', echo: '#a78bfa', talk: '#ff6fb5', memory: '#ffc24b', sounds: '#ff7a6b', decoder: '#c6ff3d', me: '#ff6fb5', settings: '#c6ff3d', explore: '#4fe3ff', evolution: '#c6ff3d', listen: '#ff6fb5', gym: '#ff7a6b', write: '#ffc24b', discover: '#a78bfa' }
 // if the 3D chunk can't load (offline), skip straight into the app
@@ -31,6 +33,9 @@ export default function App() {
   const ready = useReady(), broken = useBroken(), seen = useData().seenIntro
   const [[tab, arg], setRoute] = useState<[Tab, string?]>(['home'])
   const go: Go = (t, a) => { setRoute([t, a]); scrollTo(0, 0) }
+  const [ring, setRing] = useState(() => new URLSearchParams(location.search).get('call'))
+  const endRing = () => { setRing(null); history.replaceState(null, '', '/') }
+  useEffect(() => { finishLogin().then(ok => ok && go('discover')).catch(() => go('discover')) }, []) // eslint-disable-line
   const done = useCallback(() => update(() => ({ seenIntro: true })), [])
   useEffect(() => { document.body.style.setProperty('--glow', COLORS[tab]) }, [tab])
   if (!ready) return <p className="p-10 text-center text-mute">Loading…</p>
@@ -38,6 +43,7 @@ export default function App() {
   return (
     <div onClickCapture={e => (e.target as HTMLElement).closest('button') && click()} style={{ '--a': COLORS[tab] } as CSSProperties} className="mx-auto max-w-xl px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))]">
       {!seen && !still && <Suspense fallback={null}><Intro done={done} /></Suspense>}
+      {ring && <Call who={/^(jade|casey|alex|ryan|sam|morgan)$/.test(ring) ? ring : 'jade'} close={endRing} review={() => go('talk', ring)} />}
       <header className="flex items-center justify-between">
         <button className="font-black tracking-tighter" onClick={() => go('home')}>UNFILTERED<span className="text-lime">.</span></button>
         <button aria-label="Settings" className="btn !px-3" onClick={() => go('settings')}><Cog size={18} /></button>
@@ -50,7 +56,7 @@ export default function App() {
         {tab === 'talk' && <Talk key={arg} start={arg} />}
         {tab === 'me' && <Me />}
         {tab === 'explore' && <Explore go={go} />}
-        {tab === 'evolution' && <Evolution />}
+        {tab === 'evolution' && <Evolution go={go} />}
         {tab === 'listen' && <Listen go={go} />}
         {tab === 'gym' && <Gym key={arg} start={arg} />}
         {tab === 'write' && <Write />}

@@ -4,7 +4,7 @@ export type Evidence = 'exposure'|'recognition'|'comprehension'|'repeat'|'recall
 export interface Item {
   id: string; text: string; meaning: string; example: string
   state: State; exposures: number; recallOk: number; recallFail: number; prompted: number; spontaneous: number
-  contexts: string[]; spontaneousDays: string[]
+  contexts: string[]; spontaneousDays: string[]; observed?: boolean
   firstSeen: number; lastSeen: number; lastRecallOk: number; lastTransfer: number
   interval: number; ease: number; due: number
 }
@@ -53,7 +53,11 @@ export function record(item: Item, ev: Evidence, context: string, now = Date.now
       break
     }
     case 'fail':
-      it.recallFail++; it.ease = Math.max(1.3, it.ease - 0.2); it.interval = 0; it.due = now + DAY / 6; break
+      it.recallFail++
+      // forgetting is allowed to undo progress
+      if (STATES.indexOf(it.state) > STATES.indexOf('Recalled')) it.state = 'Recalled'
+      else if (it.state === 'Recalled') it.state = 'Understood'
+      it.ease = Math.max(1.3, it.ease - 0.2); it.interval = 0; it.due = now + DAY / 6; break
   }
   it.lastSeen = now
   return it

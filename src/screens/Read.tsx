@@ -7,6 +7,7 @@ import { speak, canSpeak } from '../lib/audio'
 import { api } from '../lib/api'
 import { containsChunk } from '../lib/memory'
 import Recorder, { type Take } from '../Recorder'
+import Series from '../Series'
 
 export default function Read({ start }: { start?: string }) {
   const [p, setP] = useState<Passage | undefined>(PASSAGES.find(x => x.id === start))
@@ -20,6 +21,7 @@ export default function Read({ start }: { start?: string }) {
           <span className="label">{x.topic}{readings.some(r => r.passage === x.id) && ' · read'}</span>
           <span className="mt-2 block text-xl font-bold">{x.title}</span>
         </button>))}
+      <Series />
     </div>)
 }
 
