@@ -1,17 +1,20 @@
 import { useData } from '../lib/store'
 import { weekly, streak, xp } from '../lib/stats'
 import { team } from '../lib/agents'
-import { baseline, habits, learningDNA, milestones, NEEDED } from '../lib/insights'
+import { audit } from '../lib/guardian'
+import { VERSION, OBJECTIVES } from '../lib/bank'
+import { baseline, genome, habits, learningDNA, milestones, NEEDED } from '../lib/insights'
 import type { Go } from '../App'
 import TimeMachine from '../TimeMachine'
 import { STATES } from '../lib/memory'
-import { WEEKS, today } from '../lib/curriculum'
+import { WEEKS } from '../lib/curriculum'
+import { current } from '../lib/plan'
 
 const SKILLS = [['Speaking', 'B', 'Self-reported'], ['Listening', 'A–B', 'Self-reported'], ['Reading', 'A–B', 'Self-reported'], ['Writing', '—', 'Not assessed'], ['Pronunciation', '—', 'Not assessed']]
 const GRAMMAR = [['Present simple / continuous', '2–3'], ['Past simple / continuous', '2'], ['Present perfect', '2'], ['Future forms', '2–3'], ['Conditionals', '2'], ['Modals', '2–3'], ['Relative clauses', '2'], ['Passive', '2'], ['Reported speech', '2'], ['Articles', '2'], ['Prepositions', '2'], ['Gerunds / infinitives', '2'], ['Linking words', '2']]
 
 export default function Evolution({ go }: { go: Go }) {
-  const d = useData(), t = today(d.start)
+  const d = useData(), t = current(d)
   const paced = d.readings.filter(r => r.wpm !== undefined).filter((r, i, a) => a.findIndex(x => x.passage === r.passage) === i), quiz = d.readings.filter(r => r.asked)
   const sum = (k: 'correct' | 'asked') => quiz.reduce((n, r) => n + r[k]!, 0)
   const items = Object.values(d.items), wk = weekly(d), silent = d.readings.filter(r => r.silent)
@@ -41,6 +44,13 @@ export default function Evolution({ go }: { go: Go }) {
         <p className="mt-3 text-xs text-mute">These are rules in code reading your record, not separate AI models.</p>
       </details>
       <section className="card">
+        <span className="label">Curriculum Guardian · weekly audit</span>
+        {audit(d).map(c => <p key={c.name} className="border-b border-line py-2 text-sm last:border-0"><span className={c.status === 'ok' ? 'text-lime' : c.status === 'act' ? 'text-coral' : 'text-mute'}>{c.status === 'ok' ? '●' : c.status === 'act' ? '▲' : '○'}</span> <b>{c.name}</b><span className="block text-xs text-mute">{c.status === 'none' ? 'No evidence yet. ' : ''}{c.detail}{c.action && ` → ${c.action}`}</span></p>)}
+      </section>
+      <details className="card"><summary className="cursor-pointer font-bold">Language genome · 11 dimensions</summary>
+        {genome(d).map(g => <p key={g.name} className="mt-2 text-sm"><b>{g.name}:</b> <span className={g.observed ? 'text-lime' : 'text-mute'}>{g.observed ?? 'no evidence'}</span>{g.hypothesis && <span className="block text-xs text-mute">Starting guess: {g.hypothesis}</span>}</p>)}
+      </details>
+      <section className="card">
         <span className="label">Baseline · counted from real attempts</span>
         {baseline(d).map(([name, n, where]) => <button key={name} onClick={() => go(where as Parameters<Go>[0])} className="flex w-full justify-between gap-2 border-b border-line py-2 text-left text-sm last:border-0"><span>{name}</span><span className={n ? 'text-lime' : 'text-mute'}>{n ? `${n} attempt${n > 1 ? 's' : ''}` : 'Not assessed'}</span></button>)}
       </section>
@@ -65,7 +75,7 @@ export default function Evolution({ go }: { go: Go }) {
         {GRAMMAR.map(([g, r]) => <p key={g} className="mt-2 flex justify-between text-sm"><span>{g}</span><span className="text-lime">{r}</span></p>)}
       </details>
       <section className="card">
-        <span className="label">16-week path</span>
+        <span className="label">16-week path · v{VERSION} · {OBJECTIVES.length} objectives</span>
         {WEEKS.map((w, i) => (
           <details key={w.title} open={i + 1 === t.week} className="border-b border-line py-2 last:border-0">
             <summary className={`cursor-pointer ${i + 1 === t.week ? 'font-bold text-lime' : 'text-mute'}`}>{i + 1}. {w.title}</summary>

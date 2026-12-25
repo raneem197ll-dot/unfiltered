@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { useData, evidence, forget } from '../lib/store'
+import Gaps from '../Gaps'
+import Replay from '../Replay'
+import { lookup } from '../lib/bank'
 import { CHUNKS } from '../lib/content'
 import { dueItems, containsChunk, DAY, type Item } from '../lib/memory'
 
@@ -13,6 +16,8 @@ export default function Memory() {
       <h1 className="py-3 text-3xl font-black">Memory</h1>
       {due[0] ? <Review key={due[0].id + due[0].lastSeen} item={due[0]} left={due.length} />
         : <p className="card text-sm text-mute">{items.length ? 'Nothing is due. Go use these somewhere.' : 'Empty for now. Read or Echo something and it shows up here.'}</p>}
+      <Gaps />
+      <Replay />
       <div className="grid grid-cols-2 gap-3">
         <div className="card"><span className="label">Reading pace</span><b className="block text-3xl">{read.length ? read.at(-1)!.wpm : '—'}</b><span className="text-xs text-mute">{read.length ? `words/min, latest of ${read.length}` : 'no recordings yet'}</span></div>
         <div className="card"><span className="label">Comprehension</span><b className="block text-3xl">{asked ? `${quiz.reduce((n, r) => n + r.correct!, 0)}/${asked}` : '—'}</b><span className="text-xs text-mute">{asked ? (asked < 15 ? 'too little data for a trend' : 'answers correct') : 'no answers yet'}</span></div>
@@ -21,6 +26,7 @@ export default function Memory() {
         <details key={i.id} className="card !py-3">
           <summary className="flex cursor-pointer justify-between gap-3"><b>{i.text}</b><span className="shrink-0 text-xs text-accent">{i.state}</span></summary>
           <p className="mt-2 text-sm text-mute">{i.meaning || 'Heard in a chat. Tap it there to get its meaning.'}</p>
+          {lookup(i.text) && <p className="text-xs text-mute">{lookup(i.text)!.register} · week {lookup(i.text)!.week}</p>}
           <p className="mt-2 text-xs text-mute">Seen {i.exposures} · recalled {i.recallOk} · missed {i.recallFail} · prompted {i.prompted} · spontaneous {i.spontaneous} · contexts {i.contexts.length} · next {i.due <= Date.now() ? 'now' : `in ${Math.max(1, Math.ceil((i.due - Date.now()) / DAY))}d`}</p>
           {i.observed && <p className="mt-1 text-xs text-lime">First seen in your own words. Source unknown.</p>}
           <button className="btn mt-2 !min-h-9 text-xs" onClick={() => confirm(`Delete “${i.text}” and its history?`) && forget(i.id)}>Delete</button>

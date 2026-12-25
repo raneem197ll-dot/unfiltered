@@ -7,7 +7,7 @@ export interface Env {
   AZURE_SPEECH_REGION?: string
 }
 import { pushRoute, sendDue } from './push'
-import { PERSONAS, RULES, NATURALIZE, about, targets } from '../src/lib/personas'
+import { PERSONAS, RULES, NATURALIZE, about, targets, STYLES } from '../src/lib/personas'
 const LLM = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 const STT = '@cf/openai/whisper-large-v3-turbo'
 // Our own soft caps, kept under Cloudflare's daily free allocation.
@@ -119,7 +119,7 @@ export default {
         if (!(await underCap(env, 'chat'))) return json({ error: 'quota' }, 429)
         const out = await env.AI.run(LLM, {
           max_tokens: 220,
-          messages: [{ role: 'system', content: `${persona}\n${RULES}${about(body.about)}${targets(body.targets)}` },
+          messages: [{ role: 'system', content: `${persona}\n${RULES}${about(body.about)}${targets(body.targets)}\n${STYLES[body.style] ?? ''}` },
             ...history.map((m: any) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content).slice(0, 800) }))],
         })
         return json({ reply: String(out.response ?? '').trim() })

@@ -48,3 +48,28 @@ export function milestones(d: Data) {
   ]
   return all
 }
+
+export interface Dimension { name: string; observed: string | null; hypothesis?: string }
+/** The learner model: many dimensions, never one score. Observed numbers and starting guesses stay apart. */
+export function genome(d: Data): Dimension[] {
+  const items = Object.values(d.items)
+  const ratio = (prefix: RegExp) => { const l = d.log.filter(x => prefix.test(x.skill)); const t = l.reduce((n, x) => n + x.total, 0); return t ? `${l.reduce((n, x) => n + x.ok, 0)}/${t}` : null }
+  const sum = (k: 'recallOk' | 'recallFail' | 'prompted' | 'spontaneous') => items.reduce((n, i) => n + i[k], 0)
+  const recall = sum('recallOk') + sum('recallFail'), use = sum('prompted') + sum('spontaneous')
+  const read = d.readings.filter(r => r.asked), sounds = Object.values(d.sounds)
+  const grammar = Object.keys(d.grammar).length, text = Object.values(d.chats).flat().filter(m => m.role === 'user')
+  const words = new Set(text.flatMap(m => m.content.toLowerCase().match(/[a-z']+/g) ?? []))
+  return [
+    { name: 'Vocabulary retrieval', observed: recall ? `${sum('recallOk')}/${recall} recalls` : null },
+    { name: 'Grammar activation', observed: grammar ? `${grammar} structures seen in your messages` : null, hypothesis: 'You rated most tenses 2 of 3' },
+    { name: 'Reading', observed: read.length ? `${read.reduce((n, r) => n + r.correct!, 0)}/${read.reduce((n, r) => n + r.asked!, 0)} answers` : null, hypothesis: 'A–B, weaker on detail and inference' },
+    { name: 'Decoding', observed: sounds.length ? `${sounds.reduce((n, s) => n + s.ok, 0)}/${sounds.reduce((n, s) => n + s.total, 0)} sound checks` : null },
+    { name: 'Listening', observed: ratio(/^Listening$/), hypothesis: 'A–B, not assessed' },
+    { name: 'Pronunciation evidence', observed: null, hypothesis: 'Needs acoustic scoring' },
+    { name: 'Writing', observed: ratio(/^(Writing|Exam)/) },
+    { name: 'Conversational repair', observed: text.filter(m => /what (do you mean|does)|lost|say that|don.t get/i.test(m.content)).length ? `${text.filter(m => /what (do you mean|does)|lost|say that|don.t get/i.test(m.content)).length} times you asked` : null },
+    { name: 'Expression diversity', observed: text.length >= 10 ? `${words.size} different words in chats` : null },
+    { name: 'Humor comprehension', observed: d.log.some(l => l.skill === 'Listening: Missed the joke') ? 'You reported a missed joke' : null },
+    { name: 'Assistance dependency', observed: use ? `${Math.round(sum('prompted') / use * 100)}% of uses followed a hint` : null },
+  ]
+}

@@ -3,8 +3,10 @@ import { Phone, PhoneOff, Mic, MicOff, Send, Clock, RotateCcw, Captions, HelpCir
 import { api } from './lib/api'
 import { speakAs, hush, unlockAudio } from './lib/voice'
 import { allocate } from './lib/discovery'
-import { today } from './lib/curriculum'
-import { useData, update, detectUsage, discover, getData, type Msg } from './lib/store'
+import { current } from './lib/plan'
+import { containsForm } from './lib/discovery'
+import { styleFor } from './lib/personas'
+import { useData, update, evidence, detectUsage, discover, getData, type Msg } from './lib/store'
 import { CHARACTERS } from './lib/content'
 import Avatar, { CAST } from './Avatar'
 import Recorder from './Recorder'
@@ -30,8 +32,10 @@ export default function Call({ who, close, review }: { who: string; close: () =>
     const heard = [...all.current].reverse().find(m => m.role === 'assistant')?.content ?? ''
     const next: Msg[] = [...all.current, { role: 'user', content }]
     try {
-      const { reply } = await api.chat(who, next, getData().me.about, allocate(getData(), today(getData().start).words))
+      const t = current(getData()), goal = allocate(getData(), t.words, Date.now(), t.earlier)
+      const { reply } = await api.chat(who, next, getData().me.about, goal, styleFor(Object.values(getData().chats).flat().length))
       if (!alive.current) return
+      goal.filter(w => containsForm(reply, w)).forEach(w => evidence(w, 'exposure', `call:${who}`))
       all.current = [...next, { role: 'assistant', content: reply, by: who }]
       setLines(all.current); setText(''); say(reply)
       if (!opening) { detectUsage(content, `call:${who}`, heard); void discover(api.json).catch(() => {}) }

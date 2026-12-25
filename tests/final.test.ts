@@ -69,3 +69,51 @@ describe('voice route', () => {
     used = 4000; expect((await call()).status).toBe(429)
   })
 })
+
+import { OBJECTIVES, fingerprint, lookup } from '../src/lib/bank'
+import { GLOSS } from '../src/lib/glossary'
+import { backlog, current } from '../src/lib/plan'
+import { detectGap } from '../src/lib/gaps'
+import { audit } from '../src/lib/guardian'
+import { styleFor } from '../src/lib/personas'
+
+describe('curriculum bank', () => {
+  it('has 640 slots with stable ids and a meaning each', () => {
+    expect(OBJECTIVES).toHaveLength(640)
+    expect(new Set(OBJECTIVES.map(o => o.id)).size).toBe(640)
+    expect(GLOSS.every(g => g.split('|').length === 8)).toBe(true)
+    expect(OBJECTIVES.every(o => o.meaning.length >= 3 && !o.meaning.includes('*'))).toBe(true)
+    expect(lookup('wake up')?.id).toBe('w01d1n1')
+  })
+  it('cannot change silently: update VERSION and the changelog with this value', () => expect(fingerprint()).toBe('df4a0049'))
+})
+describe('cumulative and after week 16', () => {
+  it('keeps unused earlier words in play', () => {
+    const d = empty(); d.start = t0
+    expect(backlog(d, 2, 1)).toContain('Wake up')
+    expect(current(d, t0 + 30 * DAY).earlier.length).toBeGreaterThan(0)
+    expect(allocate(d, ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], t0, ['old1', 'old2', 'old3'])).toEqual(expect.arrayContaining(['old1', 'old2']))
+  })
+  it('builds a new phase instead of restarting', () => {
+    const d = empty(); d.start = t0
+    const t = current(d, t0 + 130 * DAY)
+    expect(t.next).toBe(true)
+    expect(t.words).toHaveLength(8)
+  })
+})
+describe('missing English and audit', () => {
+  it('flags possible gaps and leaves normal sentences alone', () => {
+    expect(detectGap('I felt so ضايقة yesterday')).toBe('Switched to Arabic')
+    expect(detectGap('how do you say the thing')).toBe('Looking for a word')
+    expect(detectGap('I wanted to go but')).toBe('Unfinished thought')
+    expect(detectGap('I had a great day.')).toBeUndefined()
+  })
+  it('never calls missing evidence fine', () => {
+    const d = empty(); d.start = t0
+    expect(audit(d, t0 + DAY).filter(c => c.status === 'ok')).toEqual([])
+  })
+  it('adds speaking variety gradually', () => {
+    expect(styleFor(5)).toBe(0)
+    expect(new Set([200, 201, 202, 203, 204, 205].map(styleFor)).size).toBe(6)
+  })
+})

@@ -5,7 +5,7 @@ import { streak } from '../lib/stats'
 import { useData, update } from '../lib/store'
 import { dueItems, normalize } from '../lib/memory'
 import { PASSAGES } from '../lib/content'
-import { today } from '../lib/curriculum'
+import { current } from '../lib/plan'
 import { newBudget } from '../lib/discovery'
 import Call from '../Call'
 import Avatar, { CAST } from '../Avatar'
@@ -15,7 +15,7 @@ import { COLORS, type Go } from '../App'
 const MOODS = [['I just wanna talk', 'talk', 'jade'], ['I’m bored', 'discover', undefined], ['Can’t be bothered', 'read', undefined], ['Teach me something weird', 'talk', 'sam'], ['I’m locked in', 'gym', 'Examiner']] as const
 
 export default function Home({ go }: { go: Go }) {
-  const d = useData(), t = today(d.start), hour = new Date().getHours()
+  const d = useData(), t = current(d), hour = new Date().getHours()
   const due = dueItems(Object.values(d.items).filter(i => i.meaning)).length
   const next = PASSAGES.find(p => !d.readings.some(r => r.passage === p.id)) ?? PASSAGES[d.readings.length % PASSAGES.length]
   const paced = d.readings.filter(r => r.wpm !== undefined)
@@ -41,7 +41,7 @@ export default function Home({ go }: { go: Go }) {
         <Avatar look={CAST.jade} size={52} label="" /><span className="flex-1"><b className="block">Jade is calling…</b><span className="text-sm text-mute">Girl, I have a story for you.</span></span><PhoneIncoming className="text-lime" />
       </button>}
       <section className="card">
-        <span className="label">Week {t.week} of 16 · {t.review ? 'Review day' : `Day ${t.day}`}</span>
+        <span className="label">{t.next ? 'Phase 2' : `Week ${t.week} of 16`} · {t.review ? 'Review day' : `Day ${t.day}`}</span>
         <h2 className="mt-1 text-xl font-black">Taylor’s plan for you</h2>
         <p className="text-xs text-mute">Grammar in play: {t.plan.grammar}</p>
         {rows.map(([id, name, sub, min, Icon, arg]) => (

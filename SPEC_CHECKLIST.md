@@ -44,3 +44,19 @@ Nothing has been tested on a real iPhone or deployed yet.
 | N, R | No level is awarded; limits are shown |
 | O new grammar | Recorded as "possible use" |
 | Q cross-modal repetition | Built into chat, call and series prompts; naturalness not verified |
+
+## Integration round (v0.8)
+| # | Improvement | Status | Note |
+|---|---|---|---|
+| 1 | Missing English detector | Partial | Pattern-based guesses (Arabic, searching for a word, unfinished, very simple). She confirms before anything is learned. Cannot hear hesitation or detect avoidance |
+| 2 | Cross-world recycling | Done | Chat, call, series, listening, gym. Hearing counts as exposure only |
+| 3 | Conversation replay | Done | From "My feedback" corrections; returns on the review ladder |
+| 4 | Cumulative curriculum | Done | A quarter of new slots revisit older words, half when recall is under 70% |
+| 5 | Generalization | Partial | Five speaking styles added gradually. No accents or speed control in chat; real speakers only through self-reported videos |
+| 6 | Real-life missions | Done | Weekly; cannot verify the outside source |
+| 7 | Language genome | Done | 11 dimensions; pronunciation stays empty |
+| 8 | Curriculum guardian | Done | Rules, with corrective actions. It advises and does not lock features |
+| 9 | Versioned curriculum | Done | v1.0, stable ids, fingerprint test, changelog. No prerequisites defined |
+| 10 | After week 16 | Done | Phase 2 built from unused and forgotten words; no new vocabulary is invented |
+| 11 | Vocabulary bank | Done | 640 slots, 636 unique, meaning and register for all. AI-reviewed, not teacher-reviewed |
+| 12 | Learn from outside | Partial | From what she types, says or submits. External accounts are not watched |

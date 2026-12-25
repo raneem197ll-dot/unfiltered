@@ -3,7 +3,7 @@ import { Sparkles, Send, Upload } from 'lucide-react'
 import { api } from '../lib/api'
 import { pdfText } from '../lib/pdf'
 import { useData, update, addLog, addMistakes } from '../lib/store'
-import { today } from '../lib/curriculum'
+import { current } from '../lib/plan'
 import { Busy, Err, Chips, field } from '../ui'
 
 export const MODES = ['Grammar', 'Collocations', 'Long sentences', 'Fluency', 'Arena', 'Roast Room', 'Money talk', 'Examiner'] as const
@@ -21,10 +21,10 @@ export default function Gym({ start }: { start?: string }) {
   const [chapter, setChapter] = useState(CHAPTERS[0])
   const reset = () => { setTask(null); setRes(null); setText(''); setError('') }
   const brief = (): string => {
-    const t = today(d.start)
+    const t = current(d)
     switch (mode) {
       case 'Grammar': { const g = pick(GRAMMAR); return `Create one short real-life situation that naturally requires "${g}". Do not name the grammar. target="${g}".` }
-      case 'Collocations': return `Create one gap sentence from daily life testing a natural collocation or preposition, related to: ${t.words.join('; ')}. She rewrites the full sentence. target=the collocation (do not show it in the task).`
+      case 'Collocations': return `Create one gap sentence from daily life testing a natural collocation or preposition, related to: ${[...t.words, ...t.earlier.slice(0, 4)].join('; ')}. She rewrites the full sentence. target=the collocation (do not show it in the task).`
       case 'Long sentences': return 'Give one long, interesting B1 sentence with two or three clauses, then ask her to explain it in her own simple words. target="long sentence".'
       case 'Fluency': return `Give one speaking prompt about "${t.plan.title}". She answers in 60 seconds without stopping. target="fluency".`
       case 'Arena': return 'State one bold, harmless opinion and ask her to disagree with reasons. target="argument".'

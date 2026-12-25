@@ -3,8 +3,9 @@ import { Play, Square, Eye, Sparkles } from 'lucide-react'
 import { api } from '../lib/api'
 import { canSpeak } from '../lib/audio'
 import { playEpisode, hush, unlockAudio } from '../lib/voice'
-import { useData, update, addLog, type Episode } from '../lib/store'
-import { today } from '../lib/curriculum'
+import { useData, update, addLog, evidence, type Episode } from '../lib/store'
+import { current } from '../lib/plan'
+import { allocate, containsForm } from '../lib/discovery'
 import { Busy, Err, Chips } from '../ui'
 import type { Go } from '../App'
 
@@ -21,10 +22,11 @@ export default function Listen({ go }: { go: Go }) {
   async function make() {
     setBusy(true); setError(''); setAns({}); setText(false); setWhy(''); hush()
     try {
-      const t = today(d.start)
-      const e = await api.json<Episode>(`Write an original, funny, natural American English audio episode: ${CAST_OF[show]}. 10 to 14 short lines, listener level A2+ to B1. Weave in two or three of: ${t.words.join('; ')}. Then 3 questions: main idea, one detail, one implied meaning. Shape: {"title":"","lines":[{"who":"","text":""}],"questions":[{"q":"","options":["","",""],"answer":0}]}`)
+      const t = current(d), words = allocate(d, t.words, Date.now(), t.earlier)
+      const e = await api.json<Episode>(`Write an original, funny, natural American English audio episode: ${CAST_OF[show]}. 10 to 14 short lines, listener level A2+ to B1. Weave in two or three of: ${words.join('; ')}. Then 3 questions: main idea, one detail, one implied meaning. Shape: {"title":"","lines":[{"who":"","text":""}],"questions":[{"q":"","options":["","",""],"answer":0}]}`)
       if (!e.lines?.length || !e.questions?.length) throw new Error('That episode came out broken. Try again.')
       update(() => ({ episode: e }))
+      words.filter(w => e.lines.some(x => containsForm(x.text, w))).forEach(w => evidence(w, 'exposure', `listening:${show}`))
     } catch (e) { setError((e as Error).message) }
     setBusy(false)
   }

@@ -1,4 +1,4 @@
-import { PERSONAS, RULES, NATURALIZE, about, targets } from './personas'
+import { PERSONAS, RULES, NATURALIZE, STYLES, about, targets } from './personas'
 import { update, type Msg } from './store'
 const KEY = 'unfiltered-code'
 export const getCode = () => { try { return localStorage.getItem(KEY) ?? '' } catch { return '' } }
@@ -37,10 +37,10 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
 const post = <T,>(path: string, data: unknown) => call<T>(path, { method: 'POST', body: JSON.stringify(data) })
 export const api = {
   status: () => call<{ ai: boolean; assess: boolean }>('status'),
-  chat: async (character: string, messages: Msg[], me = '', goal: string[] = []): Promise<{ reply: string }> => {
+  chat: async (character: string, messages: Msg[], me = '', goal: string[] = [], style = 0): Promise<{ reply: string }> => {
     const recent = messages.slice(-16)
-    return host() ? { reply: await ask([{ role: 'user', content: `${PERSONAS[character]}\n${RULES}${about(me)}${targets(goal)}` }, ...recent]) }
-      : post('chat', { character, messages: recent, about: me, targets: goal })
+    return host() ? { reply: await ask([{ role: 'user', content: `${PERSONAS[character]}\n${RULES}${about(me)}${targets(goal)}\n${STYLES[style] ?? ''}` }, ...recent]) }
+      : post('chat', { character, messages: recent, about: me, targets: goal, style })
   },
   explain: async (phrase: string, context: string): Promise<{ meaning: string; example: string }> => {
     if (!host()) {

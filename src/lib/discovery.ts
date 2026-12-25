@@ -40,7 +40,7 @@ export function verifyFound(found: unknown, said: string[], heard: string[], ite
 export const newBudget = (due: number) => (due > 20 ? 2 : due > 10 ? 4 : 8)
 
 /** Roughly 50% curriculum, 25% things she asked about, 15% words seen in her own writing, 10% error fixes. */
-export function allocate(d: Pick<Data, 'items' | 'mistakes' | 'asked'>, curriculum: string[], now = Date.now()) {
+export function allocate(d: Pick<Data, 'items' | 'mistakes' | 'asked'>, curriculum: string[], now = Date.now(), earlier: string[] = []) {
   const items = Object.values(d.items)
   const budget = newBudget(items.filter(i => i.meaning && i.due <= now).length)
   const weak = (i: Item) => i.spontaneous < 2 && now - i.firstSeen < 30 * DAY
@@ -50,6 +50,9 @@ export function allocate(d: Pick<Data, 'items' | 'mistakes' | 'asked'>, curricul
   const out: string[] = []
   const take = (list: string[], n: number) => { for (const w of list) if (n > 0 && !out.includes(w)) { out.push(w); n-- } }
   take(personal, Math.round(budget * 0.25)); take(observed, Math.ceil(budget * 0.15)); take(gaps, budget >= 8 ? 1 : 0)
+  // older language gets a bigger share while recall is shaky
+  const ok = items.reduce((n, i) => n + i.recallOk, 0), tries = ok + items.reduce((n, i) => n + i.recallFail, 0)
+  take(earlier, Math.round(budget * (tries >= 10 && ok / tries < 0.7 ? 0.5 : 0.25)))
   take(curriculum, budget - out.length)
   return out
 }

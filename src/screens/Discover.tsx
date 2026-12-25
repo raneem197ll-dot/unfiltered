@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ThumbsUp, ThumbsDown, ExternalLink, Plus } from 'lucide-react'
 import { useData, update } from '../lib/store'
 import Music from '../Music'
+import Missions from '../Missions'
 import { field } from '../ui'
 
 const CHANNELS = ['Michael Reeves', 'Answer in Progress', 'Cleo Abram', 'Ryan Trahan', 'Corridor Crew', 'Smosh Pit', 'OfflineTV', 'Drew Gooden', 'Danny Gonzalez', 'William Osman', 'Vsauce', 'Fireship']
@@ -16,6 +17,7 @@ export default function Discover() {
     <div className="space-y-3">
       <h1 className="py-3 text-3xl font-black">Rabbit Hole</h1>
       <p className="text-xs text-mute">Real links that open outside the app. Your thumbs reorder the list.</p>
+      <Missions />
       {sorted.map(c => <div key={c} className="card flex items-center gap-2 !py-3"><a className="flex flex-1 items-center gap-2 font-bold" href={yt(c)} target="_blank" rel="noreferrer">{c} <ExternalLink size={14} /></a>
         <button aria-label={`Like ${c}`} aria-pressed={d.taste[c] === 1} className={`btn !px-3 ${d.taste[c] === 1 ? 'btn-lime' : ''}`} onClick={() => rate(c, 1)}><ThumbsUp size={14} /></button>
         <button aria-label={`Dislike ${c}`} aria-pressed={d.taste[c] === -1} className={`btn !px-3 ${d.taste[c] === -1 ? 'border-red-500' : ''}`} onClick={() => rate(c, -1)}><ThumbsDown size={14} /></button></div>)}
