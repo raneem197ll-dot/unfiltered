@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Sparkles, Send, Upload } from 'lucide-react'
 import { api } from '../lib/api'
+import { pdfText } from '../lib/pdf'
 import { useData, update, addLog, addMistakes } from '../lib/store'
 import { today } from '../lib/curriculum'
 import { Busy, Err, Chips, field } from '../ui'
@@ -49,10 +50,16 @@ export default function Gym({ start }: { start?: string }) {
     } catch (e) { setError((e as Error).message) }
     setBusy(false)
   }
-  function upload(f?: File) {
+  async function upload(f?: File) {
     if (!f) return
-    if (f.size > 500_000) return setError('Use a text file under 500 KB, or paste the part you need.')
-    void f.text().then(t => update(() => ({ material: t.slice(0, 20000) })))
+    if (f.size > 15_000_000) return setError('Use a file under 15 MB, or one chapter only.')
+    setError(''); setBusy(true)
+    try {
+      const t = f.name.toLowerCase().endsWith('.pdf') ? await pdfText(f) : (await f.text()).slice(0, 20000)
+      if (!t.trim()) setError('No text found. A scanned PDF is only pictures; paste the text instead.')
+      else update(() => ({ material: t }))
+    } catch { setError('Could not read that file.') }
+    setBusy(false)
   }
   return (
     <div className="space-y-3">
@@ -60,8 +67,8 @@ export default function Gym({ start }: { start?: string }) {
       <Chips all={MODES} value={mode} set={m => { setMode(m); reset() }} />
       {mode === 'Money talk' && <div className="card space-y-2"><Chips all={CHAPTERS} value={chapter} set={setChapter} />
         <textarea aria-label="Course material" rows={4} className={field} value={d.material} onChange={e => update(() => ({ material: e.target.value.slice(0, 20000) }))} placeholder="Paste your chapter or slides text here" />
-        <label className="btn w-full"><Upload size={16} /> Upload .txt or .md<input type="file" accept=".txt,.md,text/plain" className="hidden" onChange={e => upload(e.target.files?.[0])} /></label>
-        <p className="text-xs text-mute">PDF isn’t read here. Questions use roughly the first 3,500 characters.</p></div>}
+        <label className="btn w-full"><Upload size={16} /> Upload PDF or text<input type="file" accept=".pdf,.txt,.md,application/pdf,text/plain" className="hidden" onChange={e => void upload(e.target.files?.[0])} /></label>
+        <p className="text-xs text-mute">Read on your device. Questions use roughly the first 3,500 characters.</p></div>}
       {mode === 'Examiner' && <p className="text-xs text-mute">A separate AI call with none of your chat history. An estimate, not a certified test.</p>}
       <button className="btn btn-lime w-full" disabled={busy} onClick={make}><Sparkles size={16} /> {task ? 'Another one' : 'Give me one'}</button>
       {busy && <Busy />}<Err e={error} />

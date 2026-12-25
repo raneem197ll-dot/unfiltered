@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { PhoneIncoming, Phone, PhoneOff, BookOpen, Ear, MessageCircle, Brain, Volume2 } from 'lucide-react'
+import { team } from '../lib/agents'
 import { streak } from '../lib/stats'
 import { useData, update } from '../lib/store'
 import { dueItems, normalize } from '../lib/memory'
@@ -19,13 +20,15 @@ export default function Home({ go }: { go: Go }) {
   const paced = d.readings.filter(r => r.wpm !== undefined)
   const [calling, setCalling] = useState(false), [word, setWord] = useState<string | null>(null)
   const line = LINES[new Date().getDate() % LINES.length]
+  const [copied, setCopied] = useState(false)
+  const prompt = `Play Jade, a playful AI friend on a voice call with me, Raneem (English A2+ to B1). Speak casual American English in short turns. Don't praise automatically; reuse the correct form when I make a mistake. If I say I'm lost, explain with easier words, then continue. Try to make me use: ${t.words.slice(0, 4).join(', ')}. Start with a short story.`
   const rows = [
     ['read', 'Reading Beast', t.plan.reading, 30, BookOpen, next.id],
     ['sounds', 'Ear training', 'Ship or sheep?', 10, Ear, undefined],
     ['talk', 'Catch up with Jade', t.plan.title, 25, MessageCircle, 'jade'],
     ['memory', 'Memory Refresh', due ? `${due} ready for recall` : 'Nothing due yet', 10, Brain, undefined],
   ] as const
-  const scale = d.minutes / 75, run = streak(d)
+  const scale = d.minutes / 75, boss = team(d), run = streak(d)
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3 pt-3">
@@ -44,7 +47,7 @@ export default function Home({ go }: { go: Go }) {
         {rows.map(([id, name, sub, min, Icon, arg]) => (
           <button key={id} onClick={() => go(id, arg)} className="flex w-full items-center gap-3 py-2.5 text-left">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ink" style={{ color: COLORS[id] }}><Icon size={22} /></span>
-            <span className="flex-1"><b className="block">{name}</b><span className="text-xs text-mute">{sub}</span></span><span className="shrink-0 text-xs text-mute">{Math.max(3, Math.round(min * scale))} min</span>
+            <span className="flex-1"><b className="block">{name}</b><span className="text-xs text-mute">{sub}</span></span><span className="shrink-0 text-xs text-mute">{Math.max(3, Math.round(min * scale * (boss.boost === id ? 1.5 : 1)))} min</span>
           </button>))}
       </section>
       <section className="card">
@@ -65,7 +68,10 @@ export default function Home({ go }: { go: Go }) {
             <button aria-label="Decline" className="grid size-20 place-items-center rounded-full bg-coral text-ink" onClick={() => setCalling(false)}><PhoneOff /></button>
             <button aria-label="Accept" className="grid size-20 place-items-center rounded-full bg-lime text-ink" onClick={() => { speak(line); go('talk', 'jade') }}><Phone /></button>
           </div>
-          <p className="flex items-center gap-2 text-xs text-mute"><Volume2 size={14} /> Turn your sound on</p>
+          <details className="w-full max-w-xs text-left text-xs text-mute"><summary className="cursor-pointer text-center">Want a live two-way call?</summary>
+            <p className="my-2">Copy this, start voice mode in the Claude app, and paste or read it first. That chat isn’t saved here.</p>
+            <p className="select-all rounded-2xl border border-line p-3">{prompt}</p>
+            <button className="btn mt-2 w-full" onClick={() => navigator.clipboard?.writeText(prompt).then(() => setCopied(true)).catch(() => {})}>{copied ? 'Copied' : 'Copy'}</button></details>
         </div>)}
     </div>)
 }

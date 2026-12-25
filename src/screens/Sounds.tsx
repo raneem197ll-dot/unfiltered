@@ -8,6 +8,7 @@ const pick = () => ({ i: Math.floor(Math.random() * PAIRS.length), side: Math.ra
 export default function Sounds() {
   const [round, setRound] = useState(pick), [chosen, setChosen] = useState<number | null>(null), [played, setPlayed] = useState(false)
   const stats = useData().sounds
+  const [heard, setHeard] = useState('')
   const [a, b, label] = PAIRS[round.i], word = round.side ? b : a
   function choose(k: number) {
     setChosen(k)
@@ -25,8 +26,11 @@ export default function Sounds() {
           {[a, b].map((w, k) => <button key={w} disabled={!played || chosen !== null} onClick={() => choose(k)} className={`btn !min-h-16 text-xl ${chosen !== null && k === round.side ? '!border-lime !text-lime !opacity-100' : chosen === k ? '!border-coral !text-coral !opacity-100' : ''}`}>{w}</button>)}
         </div>
         {chosen !== null && <><p className="text-sm">{chosen === round.side ? 'Yes, that was it.' : `It was “${word}”.`} <span className="text-mute">{label}</span></p>
-          <button className="btn w-full" onClick={() => { setRound(pick()); setChosen(null); setPlayed(false) }}>Next pair</button></>}
+          <button className="btn w-full" onClick={() => { setRound(pick()); setChosen(null); setPlayed(false); setHeard('') }}>Next pair</button></>}
       </section>
+      {chosen !== null && <div className="card space-y-2"><p className="font-bold">Now you say “{word}”</p>
+        <input aria-label="What your phone heard" value={heard} onChange={e => setHeard(e.target.value)} autoCorrect="off" autoCapitalize="off" placeholder="Use the mic on your keyboard" className="w-full rounded-full border border-line bg-ink px-4 py-3" />
+        {heard.trim() && <p className="text-sm">{heard.toLowerCase().replace(/[^a-z]/g, '') === word.toLowerCase() ? 'Your phone heard that word.' : `Your phone wrote “${heard.trim()}”. Listen again and retry.`} <span className="text-mute">A hint, not a pronunciation score.</span></p>}</div>}
       <p className="text-xs text-mute">Uses your device’s voice. This checks your listening, not your pronunciation.</p>
       {Object.entries(stats).map(([k, s]) => <div key={k} className="card flex justify-between !py-3"><b>{k}</b><span className="text-sm text-mute">{s.ok}/{s.total}{s.total < 8 ? ' · too early to tell' : ''}</span></div>)}
     </div>)

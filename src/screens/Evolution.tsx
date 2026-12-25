@@ -1,5 +1,6 @@
 import { useData } from '../lib/store'
 import { weekly, streak, xp } from '../lib/stats'
+import { team } from '../lib/agents'
 import TimeMachine from '../TimeMachine'
 import { STATES } from '../lib/memory'
 import { WEEKS, today } from '../lib/curriculum'
@@ -33,6 +34,10 @@ export default function Evolution() {
         {[[streak(d), 'day streak'], [xp(d), 'XP, effort only'], [d.ai, 'AI requests']].map(([v, l]) => <div key={l}><b className="text-2xl">{v}</b><span className="block text-xs text-mute">{l}</span></div>)}
       </section>
       {silent.length > 0 && <p className="card text-sm">Silent reading: <b>{silent.at(-1)!.silent} WPM</b> (timed by you, latest of {silent.length})</p>}
+      <details className="card"><summary className="cursor-pointer font-bold">Your team · what each one decided and why</summary>
+        {team(d).notes.map(n => <p key={n.agent + n.decision} className="mt-3 border-l-2 border-accent/50 pl-3 text-sm"><b>{n.agent}:</b> {n.decision}<span className="block text-mute">{n.evidence}</span></p>)}
+        <p className="mt-3 text-xs text-mute">These are rules in code reading your record, not separate AI models.</p>
+      </details>
       <TimeMachine />
       <section className="card">
         <span className="label">Starting point · estimate A2+ to early B1</span>

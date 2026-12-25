@@ -24,7 +24,7 @@ export default function Read({ start }: { start?: string }) {
 }
 
 function Reader({ p, back }: { p: Passage; back: () => void }) {
-  const [split, setSplit] = useState(false)
+  const [split, setSplit] = useState(false), [dictated, setDictated] = useState('')
   const [began, setBegan] = useState(0), [pace, setPace] = useState(0)
   const [report, setReport] = useState<Report | null>(null)
   const [take, setTake] = useState<Take | null>(null)
@@ -38,6 +38,10 @@ function Reader({ p, back }: { p: Passage; back: () => void }) {
     if (t.transcript === null) return setReport(null)
     const r = compare(p.text, t.transcript, t.seconds); setReport(r)
     update(d => ({ readings: [...d.readings, { at: Date.now(), passage: p.id, wpm: r.wpm, matched: r.matched, total: r.total }] }))
+  }
+  function checkDictation() {
+    const r = compare(p.text, dictated, 0); setReport(r); setTake(null)
+    update(d => ({ readings: [...d.readings, { at: Date.now(), passage: p.id, matched: r.matched, total: r.total }] }))
   }
   function answer(i: number, o: number) {
     if (i in answers) return
@@ -77,14 +81,19 @@ function Reader({ p, back }: { p: Passage; back: () => void }) {
         setPace(silent); update(d => ({ readings: [...d.readings, { at: Date.now(), passage: p.id, silent }] }))
       }}>{began ? 'Finished reading' : 'Time my silent reading'}</button>
       {pace !== 0 && <p className="card text-sm">{pace < 0 ? 'That was too quick to count as reading.' : `${pace} words per minute. Answer the questions to check you understood.`}</p>}
-      <Recorder onTake={onTake} label="Read aloud" />
+      <details className="card"><summary className="cursor-pointer font-bold">Read aloud with your keyboard mic</summary>
+        <p className="my-2 text-sm text-mute">Tap the box, press the mic on your keyboard, read the text, then check. Don’t type corrections.</p>
+        <textarea aria-label="Dictated reading" rows={4} value={dictated} onChange={e => setDictated(e.target.value)} className="w-full rounded-3xl border border-line bg-ink px-4 py-3" />
+        <button className="btn btn-lime mt-2" disabled={dictated.trim().length < 10} onClick={checkDictation}>Check my reading</button>
+      </details>
+      <Recorder onTake={onTake} label="Record and replay" />
       {take && <audio controls src={take.url} className="w-full" />}
       {take?.problem && <p role="alert" className="card text-sm">{take.problem} Your recording is above, so you can compare it by ear.</p>}
       {report && (
         <section className="card space-y-3">
           <p className="label">From the transcript only, not a pronunciation grade</p>
           <div className="grid grid-cols-3 gap-2 text-center">
-            {[[`${report.matched}/${report.total}`, 'words matched'], [report.wpm, 'words / min'], [report.repeats, 'repeats']].map(([v, l]) => <div key={l}><b className="text-2xl">{v}</b><span className="block text-xs text-mute">{l}</span></div>)}
+            {[[`${report.matched}/${report.total}`, 'words matched'], [report.wpm || '—', 'words / min'], [report.repeats, 'repeats']].map(([v, l]) => <div key={l}><b className="text-2xl">{v}</b><span className="block text-xs text-mute">{l}</span></div>)}
           </div>
           <p className="leading-loose">{report.marks.map((m, i) => <span key={i} title={m.heard} className={m.status === 'ok' ? 'text-mute' : m.status === 'missed' ? 'text-red-400 line-through' : 'text-accent underline'}>{m.word}{m.heard && <small> ({m.heard})</small>} </span>)}</p>
           <p className="text-xs text-mute">Transcription can mishear you or silently fix a mistake.</p>

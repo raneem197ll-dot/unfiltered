@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { newItem, record, containsChunk, DAY } from '../src/lib/memory'
 import { streak, weekly } from '../src/lib/stats'
+import { team } from '../src/lib/agents'
+import { empty } from '../src/lib/store'
 import { compare } from '../src/lib/align'
 import { encodeWav } from '../src/lib/audio'
 import worker, { type Env } from '../worker/index'
@@ -86,5 +88,14 @@ describe('stats', () => {
     const log = [{ at: t0, skill: 'Passive', ok: 0, total: 2 }]
     expect(weekly({ log, events: [], mistakes: [] }, t0).weakest).toBeUndefined()
     expect(weekly({ log: [...log, ...log], events: [], mistakes: [] }, t0).weakest).toBe('Passive')
+  })
+})
+describe('team', () => {
+  it('flags help-dependent words and boosts reading when there is none', () => {
+    const d = empty()
+    d.items.x = { ...record(newItem('hang out', 'm', '', t0), 'prompted', 'chat', t0), due: t0 + DAY }
+    const r = team(d, t0)
+    expect(r.notes.find(n => n.agent === 'Auditor')?.evidence).toContain('hang out')
+    expect(r.boost).toBe('read')
   })
 })
