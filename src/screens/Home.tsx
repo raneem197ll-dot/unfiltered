@@ -19,7 +19,7 @@ import WordSheet from '../WordSheet'
 import { COLORS, type Go } from '../App'
 
 const MOODS = [['talk', 'I just wanna talk', 'talk', 'jade'], ['bored', 'I’m bored', 'discover'], ['locked', 'I’m locked in', 'gym', 'Examiner'], ['funny', 'I need something funny', 'listen'], ['weird', 'Teach me something weird', 'talk', 'sam'], ['tired', 'I can’t be bothered', 'read'], ['surprise', 'Surprise me']] as const
-const STICK = ['#ffce45', '#35d7f3', '#ff793f', '#c3f73a', '#a98bff', '#ff497d']
+const STICK = ['#eed9a8', '#a8cfdc', '#eabda3', '#bcd6b0', '#c2b6e4', '#eeadc0']
 const NEWS: [string, string][] = [['jade', 'Girl, I have a story for you.'], ['sam', 'I read something cursed about jellyfish.'], ['casey', 'Tell me about your day. Gossip first.'], ['alex', 'My new invention is only slightly on fire.'], ['ryan', 'I have an opinion. You will hate it.']]
 
 export default function Home({ go }: { go: Go }) {
@@ -48,7 +48,7 @@ export default function Home({ go }: { go: Go }) {
       <section className="relative min-h-[21rem] pt-3">
         <Kinetic text={hello} className="max-w-[12ch] text-5xl font-black leading-[0.95]" />
         <p className="mt-2 text-sm font-semibold text-mute">{t.next ? 'Phase 2' : `Week ${t.week} of 16`} · {t.plan.title}{run > 0 && ` · ${run} day streak`}</p>
-        <button aria-label="Edit your avatar" onClick={() => go('me')} className="absolute right-0 top-4 rotate-6 rounded-full border-4 border-dream"><Avatar look={d.me.look} size={52} label="" /></button>
+        <button aria-label="Edit your avatar" onClick={() => go('me')} className="absolute right-0 top-4 rounded-full border-2 border-dream/50"><Avatar look={d.me.look} size={52} label="" /></button>
         <div className="absolute inset-x-0 top-36">
           <button aria-label="Open chat with Casey" className="float absolute left-1 top-2" onClick={() => go('talk', 'casey')}><Character id="casey" size={82} /></button>
           <button aria-label="Open chat with Alex" className="float absolute right-2 top-0" style={{ animationDelay: '-3s' }} onClick={() => go('talk', 'alex')}><Character id="alex" size={74} /></button>
@@ -56,17 +56,17 @@ export default function Home({ go }: { go: Go }) {
           <div className="absolute -bottom-44 right-0"><Mascot size={84} mood={blot} word={poke % 4 === 3 ? t.words[poke % t.words.length] : undefined} onClick={() => { chime('save'); setPoke(poke + 1) }} /></div>
         </div>
       </section>
-      <button onClick={chaos} className="ring-soft display relative flex min-h-20 w-full items-center justify-center gap-3 rounded-[2rem] border-4 border-ink text-2xl font-black text-ink transition active:scale-95" style={{ ['--a' as string]: '#ff497d', background: 'linear-gradient(100deg,#ff497d,#ff793f,#ffce45)' }}><Zap fill="currentColor" /> THE CHAOS BUTTON</button>
-      {drawn && <div className="pop sheet space-y-3" style={{ ['--a' as string]: (drawn.say && ART[drawn.say[0]]?.color) || (drawn.call && ART[drawn.call]?.color) || '#35d7f3' }}>
+      <button onClick={chaos} className="ring-soft display relative flex min-h-16 w-full items-center justify-center gap-3 rounded-full text-lg font-semibold text-ink transition duration-300 active:scale-[0.98]" style={{ ['--a' as string]: '#c2b6e4', background: 'linear-gradient(100deg,#c2b6e4,#eeadc0,#eabda3)' }}><Zap size={20} /> Chaos Button</button>
+      {drawn && <div className="pop sheet space-y-3" style={{ ['--a' as string]: (drawn.say && ART[drawn.say[0]]?.color) || (drawn.call && ART[drawn.call]?.color) || '#a8cfdc' }}>
         <p className="text-xs font-black uppercase tracking-widest">{drawn.kind}</p><h2 className="text-3xl font-black">{drawn.title}</h2>
         <div className="flex gap-2"><button className="btn !border-ink !text-dream" onClick={() => start(drawn)}>Let’s go</button><button className="btn !border-ink !text-dream" onClick={chaos}>Something else</button></div>
       </div>}
-      {d.snooze < Date.now() && <button className="pop flex w-full -rotate-1 items-center gap-3 text-left" style={{ ['--a' as string]: ART[who].color }} onClick={() => setCalling(who)}>
+      {d.snooze < Date.now() && <button className="card tint flex w-full items-center gap-3 text-left" style={{ ['--a' as string]: ART[who].color }} onClick={() => setCalling(who)}>
         <Character id={who} size={60} mood="speaking" /><span className="flex-1"><b className="display block text-xl"><span className="capitalize">{who}</span> is calling…</b><span className="text-sm font-semibold">{line}</span></span><PhoneIncoming />
       </button>}
       <section>
         <h2 className="text-2xl font-black">What’s the vibe?</h2>
-        <div className="-mx-4 mt-2 flex gap-3 overflow-x-auto px-4 pb-3">{MOODS.map(([id, l, to, arg], i) => <button key={id} aria-pressed={d.mood === id} className="sticker shrink-0" style={{ background: STICK[i % 6], rotate: `${i % 2 ? 2 : -2}deg` }} onClick={() => { update(() => ({ mood: id })); if (id === 'surprise') chaos(); else go(to as Parameters<Go>[0], arg) }}>{l}</button>)}</div>
+        <div className="-mx-4 mt-2 flex gap-3 overflow-x-auto px-4 pb-3">{MOODS.map(([id, l, to, arg], i) => <button key={id} aria-pressed={d.mood === id} className="sticker shrink-0" style={{ background: STICK[i % 6] }} onClick={() => { update(() => ({ mood: id })); if (id === 'surprise') chaos(); else go(to as Parameters<Go>[0], arg) }}>{l}</button>)}</div>
       </section>
       {left.length > 0 && <section className="card">
         <span className="label">Diagnostic week · {check.length - left.length} of {check.length}</span>
@@ -80,7 +80,7 @@ export default function Home({ go }: { go: Go }) {
         {newBudget(due) < 8 && <p className="card mb-3 text-sm">{due} reviews are waiting, so new words are down to {newBudget(due)} today.</p>}
         <p className="text-xs text-mute">Grammar in play: {t.plan.grammar}</p>
         {rows.map(([id, name, sub, min, Icon, arg], i) => (
-          <button key={id} onClick={() => go(id, arg)} className={`mt-3 flex w-[88%] items-center gap-3 rounded-full border-2 border-ink p-2 pr-5 text-left text-ink transition active:scale-95 ${i % 2 ? 'ml-auto' : ''}`} style={{ background: COLORS[id], boxShadow: '4px 5px 0 rgb(0 0 0 / .4)' }}>
+          <button key={id} onClick={() => go(id, arg)} className={`mt-3 flex w-[88%] items-center gap-3 rounded-full border border-white/10 p-2 pr-5 text-left text-ink transition active:scale-95 ${i % 2 ? 'ml-auto' : ''}`} style={{ background: COLORS[id], boxShadow: '0 8px 22px rgb(0 0 0 / .2)' }}>
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ink" style={{ color: COLORS[id] }}><Icon size={22} /></span>
             <span className="min-w-0 flex-1"><b className="display block">{name}</b><span className="block truncate text-xs font-semibold">{sub}</span></span><span className="shrink-0 text-xs font-black">{Math.max(3, Math.round(min * scale * (boss.boost === id ? 1.5 : 1)))} min</span>
           </button>))}
@@ -88,7 +88,7 @@ export default function Home({ go }: { go: Go }) {
       <section>
         <h2 className="text-2xl font-black">{t.review ? 'Challenge' : 'Floating discoveries'}</h2>
         {t.review && <p dir="auto" className="mt-2 font-bold">{t.plan.challenge}</p>}
-        <div className="mt-3 flex flex-wrap gap-3">{t.words.map((word, i) => <button key={word} className="sticker" style={{ background: d.items[normalize(word)] ? '#f8f1ff' : STICK[i % 6], rotate: `${[-3, 2, -1, 3][i % 4]}deg` }} onClick={() => setWord(word)}>{d.items[normalize(word)] ? '✓ ' : ''}{word}</button>)}</div>
+        <div className="mt-3 flex flex-wrap gap-3">{t.words.map((word, i) => <button key={word} className="sticker" style={{ background: d.items[normalize(word)] ? '#f4f0f3' : STICK[i % 6] }} onClick={() => setWord(word)}>{d.items[normalize(word)] ? '✓ ' : ''}{word}</button>)}</div>
       </section>
       {word && <WordSheet phrase={word} context={`Week theme: ${t.plan.title}`} close={() => setWord(null)} />}
       {calling && <Call who={calling} close={() => setCalling('')} review={() => go('talk', calling)} />}

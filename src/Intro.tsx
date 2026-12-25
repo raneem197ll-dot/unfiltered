@@ -14,7 +14,7 @@ export default function Intro({ done }: { done: () => void }) {
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 0.1, 100)
     const geo = new THREE.TorusGeometry(2.2, 0.008, 8, 120)
     const rings = Array.from({ length: 16 }, (_, i) => {
-      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xc6ff3d, transparent: true, opacity: 0.55 - i * 0.03 }))
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xc2b6e4, transparent: true, opacity: 0.55 - i * 0.03 }))
       m.position.z = -i * 1.6; m.rotation.z = i * 0.35; scene.add(m); return m
     })
     const size = () => { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }

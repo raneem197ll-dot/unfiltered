@@ -87,7 +87,7 @@ export default function Talk({ start }: { start?: string }) {
     try { setFix(await api.naturalize(text.trim())) } catch (e) { setError((e as Error).message) }
     setBusy('')
   }
-  const color = group ? '#c3f73a' : ART[who].color
+  const color = group ? '#bcd6b0' : ART[who].color
   return (
     <div className="space-y-3" style={{ '--a': color } as CSSProperties}>
       <h1 className="py-3 text-4xl font-black">{group ? 'The GC' : nameOf(who)}</h1>

@@ -27,3 +27,6 @@
 
 ## Assets
 All art is drawn in code for this project. Sounds are synthesized. Font: Bricolage Grotesque (SIL OFL 1.1). Icons: Lucide (ISC).
+
+## Gentle theme (v1.1)
+Soft pastels, hairline borders, soft shadows, three slow colour glows instead of floating shapes, slower motion, fade transitions.

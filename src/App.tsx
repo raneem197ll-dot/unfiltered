@@ -22,7 +22,7 @@ import Discover from './screens/Discover'
 import Call from './Call'
 import { finishLogin } from './lib/spotify'
 
-export const COLORS = { home: '#c3f73a', read: '#ff793f', echo: '#a98bff', talk: '#ff497d', memory: '#ffce45', sounds: '#ff4141', decoder: '#c3f73a', me: '#ff497d', settings: '#c3f73a', explore: '#35d7f3', evolution: '#c3f73a', listen: '#ff497d', gym: '#ff793f', write: '#ffce45', discover: '#35d7f3', games: '#ffce45' }
+export const COLORS = { home: '#bcd6b0', read: '#eabda3', echo: '#c2b6e4', talk: '#eeadc0', memory: '#eed9a8', sounds: '#e0a0a0', decoder: '#bcd6b0', me: '#eeadc0', settings: '#bcd6b0', explore: '#a8cfdc', evolution: '#bcd6b0', listen: '#eeadc0', gym: '#eabda3', write: '#eed9a8', discover: '#a8cfdc', games: '#eed9a8' }
 // if the 3D chunk can't load (offline), skip straight into the app
 const Skip = ({ done }: { done: () => void }) => { useEffect(done, [done]); return null }
 const Intro = lazy<ComponentType<{ done: () => void }>>(() => import('./Intro').catch(() => ({ default: Skip })))

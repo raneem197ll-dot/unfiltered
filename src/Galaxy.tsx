@@ -3,7 +3,7 @@ import type { Item } from './lib/memory'
 import { useData } from './lib/store'
 import { lookup } from './lib/bank'
 
-const COLOR: Record<string, string> = { review: '#ff793f', new: '#35d7f3', used: '#c3f73a', kept: '#ffce45', forgot: '#ff4141' }
+const COLOR: Record<string, string> = { review: '#eabda3', new: '#a8cfdc', used: '#bcd6b0', kept: '#eed9a8', forgot: '#e0a0a0' }
 export const NAMES: Record<string, string> = { new: 'New or recognized', review: 'Needs review', used: 'You produced it', kept: 'Retained', forgot: 'Slipped away' }
 export function orbit(i: Item, now = Date.now()) {
   if (i.recallFail > i.recallOk) return 'forgot'
@@ -31,7 +31,7 @@ export default function Galaxy() {
         const x = Math.cos(th + v.a) * rad, z = Math.sin(th + v.a) * rad, k = 300 / (300 + z)
         return { i, x: W / 2 + x * k, y: H / 2 + (y + z * 0.32) * k, k }
       }).sort((a, b) => a.k - b.k)
-      g.strokeStyle = '#8155ff55'; for (const rad of [60, 105, 145]) { g.beginPath(); g.ellipse(W / 2, H / 2, rad, rad * 0.34, 0, 0, 7); g.stroke() }
+      g.strokeStyle = '#a99bd655'; for (const rad of [60, 105, 145]) { g.beginPath(); g.ellipse(W / 2, H / 2, rad, rad * 0.34, 0, 0, 7); g.stroke() }
       for (const p of pts) {
         const s = orbit(p.i), size = (4 + Math.min(p.i.exposures, 8) * 0.6) * p.k
         g.fillStyle = COLOR[s]; g.shadowColor = COLOR[s]; g.shadowBlur = 12; g.beginPath()
@@ -39,7 +39,7 @@ export default function Galaxy() {
         else if (s === 'forgot') g.rect(p.x - size, p.y - size, size * 2, size * 2)
         else g.arc(p.x, p.y, size, 0, 7)
         g.fill(); g.shadowBlur = 0
-        if (sel === p.i.id || (p.k > 1.12 && items.length < 30)) { g.fillStyle = '#f8f1ff'; g.font = `${sel === p.i.id ? 700 : 400} 12px system-ui`; g.fillText(p.i.text, p.x + size + 4, p.y + 4) }
+        if (sel === p.i.id || (p.k > 1.12 && items.length < 30)) { g.fillStyle = '#f4f0f3'; g.font = `${sel === p.i.id ? 700 : 400} 12px system-ui`; g.fillText(p.i.text, p.x + size + 4, p.y + 4) }
       }
       v.dots = pts.map(p => ({ x: p.x, y: p.y, id: p.i.id }))
       if (!still && !document.hidden) raf = requestAnimationFrame(draw)
@@ -58,7 +58,7 @@ export default function Galaxy() {
   }, [d.items, sel]) // eslint-disable-line
   return (
     <section className="space-y-2">
-      <div className="overflow-hidden rounded-[2rem] border-2 border-line" style={{ background: 'radial-gradient(circle at 50% 50%, #3a2280, #0f0a1c 75%)' }}>
+      <div className="overflow-hidden rounded-[2rem] border-2 border-line" style={{ background: 'radial-gradient(circle at 50% 50%, #322e4c, #17151f 75%)' }}>
         <canvas ref={canvas} role="img" aria-label={`Memory galaxy with ${items.length} expressions. The list below has the same words.`} className="block h-80 w-full" style={{ touchAction: 'pan-y' }} />
       </div>
       <p className="flex flex-wrap gap-x-3 text-xs text-mute">{Object.entries(NAMES).map(([k, n]) => <span key={k}><span style={{ color: COLOR[k] }}>{k === 'used' || k === 'kept' ? '★' : k === 'forgot' ? '■' : '●'}</span> {n}</span>)}</p>
