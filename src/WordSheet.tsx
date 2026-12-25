@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Volume2, Bookmark, X, Loader2, MessageCircleQuestion } from 'lucide-react'
 import { api } from './lib/api'
-import { evidence, markAsked, useData } from './lib/store'
+import { evidence, markAsked, update, useData } from './lib/store'
 import { speak, canSpeak } from './lib/audio'
 import { normalize } from './lib/memory'
 
@@ -18,7 +18,10 @@ export default function WordSheet({ phrase, context, close, ask }: { phrase: str
     const way = WAYS[step % WAYS.length]; setStep(step + 1); setMore('…')
     api.gen(`Explain "${phrase}" (as used here: "${context.slice(0, 200)}") ${way}. Simple American English, no words harder than the phrase itself, two short sentences.`).then(setMore).catch(e => setMore(e.message))
   }
-  function later() { evidence(phrase, 'exposure', 'saved', { ...info!, due: Date.now() }) }
+  function later() {
+    evidence(phrase, 'exposure', 'saved', info!)
+    update(d => ({ items: { ...d.items, [normalize(phrase)]: { ...d.items[normalize(phrase)], due: Date.now() } } }))
+  }
   return (
     <div className="fixed inset-0 z-50 flex items-end bg-black/60" onClick={close}>
       <div role="dialog" aria-label={phrase} className="sheet mx-auto w-full max-w-xl space-y-3 rounded-t-[2rem] border border-line bg-panel p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]" onClick={e => e.stopPropagation()}>
